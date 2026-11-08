@@ -192,19 +192,17 @@ def test_enroll_polls_until_approved():
     assert json.loads(sent[-1].data) == {"device_code": "dc"}
 
 
-def test_ticket_create_posts_numbers_not_ids():
+def test_task_create_posts_numbers_not_ids():
     c = Dana4Client(host="https://x.example", api_key="d4a_k")
     sent = _capture(c)
-    c.ticket_create("ws:1", "Ship it", blocked_by=[12, 14])
-    assert sent[-1].full_url == "https://x.example/api-sdk/v1/tickets"
+    c.task_create("ws:1", "Ship it", blocked_by=[12, 14])
+    assert sent[-1].full_url == "https://x.example/api-sdk/v1/tasks"
     assert json.loads(sent[-1].data) == {
         "workspace_id": "ws:1",
         "title": "Ship it",
-        "description": None,
-        "status": None,
         "blocked_by": [12, 14],
+        "params": {},
     }
-
 
 def main():
     real_urlopen = dana4_client.urllib.request.urlopen
@@ -218,7 +216,7 @@ def main():
             test_auth_header()
             test_bodyless_writes_send_empty_json()
             test_enroll_polls_until_approved()
-            test_ticket_create_posts_numbers_not_ids()
+            test_task_create_posts_numbers_not_ids()
     finally:
         dana4_client.urllib.request.urlopen = real_urlopen
         for k, v in saved.items():

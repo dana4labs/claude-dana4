@@ -35,12 +35,13 @@ class CliArgumentsTest(unittest.TestCase):
         return code, sent
 
     def _execute(self, *extra):
-        """Run `agents-execute` with `extra` args; return (exit code, requests)."""
+        """Run `task-create` for an agent's capability with `extra` args; return
+        (exit code, requests)."""
         return self._run(
-            "agents-execute",
-            "--agent-username",
+            "task-create",
+            "--agent",
             "reviewer",
-            "--tool-key",
+            "--capability",
             "run_task",
             "--task-id",
             "parent-task",
@@ -74,7 +75,7 @@ class CliArgumentsTest(unittest.TestCase):
                         json.loads(sent[0].data), {"schema": schema, **extra}
                     )
 
-    def test_execute_accepts_plain_and_at_prefixed_input_files(self):
+    def test_task_create_accepts_plain_and_at_prefixed_params_files(self):
         original_directory = pathlib.Path.cwd()
         with tempfile.TemporaryDirectory() as tmp:
             file = pathlib.Path(tmp) / "review inputs.json"
@@ -86,30 +87,29 @@ class CliArgumentsTest(unittest.TestCase):
                     for prefix in ["", "@"]:
                         with self.subTest(name=name, prefix=prefix):
                             code, sent = self._execute(
-                                "--inputs-file", prefix + name
+                                "--params-file", prefix + name
                             )
                             self.assertEqual(code, 0)
                             self.assertEqual(len(sent), 1)
-                            self.assertEqual(
-                                json.loads(sent[0].data)["inputs"], payload
-                            )
+                            body = json.loads(sent[0].data)
+                            self.assertEqual(body["params"], payload)
+                            self.assertEqual(body["agent"], "reviewer")
+                            self.assertEqual(body["task_id"], "parent-task")
                             self.assertTrue(
-                                sent[0].full_url.endswith(
-                                    "/agents/reviewer/execute"
-                                )
+                                sent[0].full_url.endswith("/api-sdk/v1/tasks")
                             )
             finally:
                 os.chdir(original_directory)
 
-    def test_execute_without_inputs_still_dispatches(self):
+    def test_task_create_without_params_still_dispatches(self):
         code, sent = self._execute()
         self.assertEqual(code, 0)
         self.assertEqual(len(sent), 1)
-        self.assertNotIn("inputs", json.loads(sent[0].data))
+        self.assertEqual(json.loads(sent[0].data)["params"], {})
 
-    def test_missing_inputs_file_exits_cleanly_without_dispatch(self):
+    def test_missing_params_file_exits_cleanly_without_dispatch(self):
         with self.assertRaises(SystemExit) as raised:
-            self._execute("--inputs-file", "@/nonexistent/inputs.json")
+            self._execute("--params-file", "@/nonexistent/inputs.json")
         self.assertIn("/nonexistent/inputs.json", str(raised.exception.code))
 
     def test_memory_set_sends_full_markdown_and_allows_explicit_clear(self):

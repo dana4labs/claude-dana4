@@ -194,35 +194,39 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--channel", required=True)
     sp.add_argument("--item", required=True)
 
-    # discovery + execute
+    # discovery
     sp = sub.add_parser("blockers", help="GET /workspaces/{ws}/blockers")
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
     sp = sub.add_parser("agents-tools", help="GET /workspaces/{ws}/agents")
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
+    # tasks
     sp = sub.add_parser(
-        "agents-execute", help="POST /agents/{agent_username}/execute"
+        "task-create",
+        help="POST /tasks — for an agent's capability, a capability alone, or a ticket",
     )
     add_auth(sp)
-    sp.add_argument("--tool-key", required=True)
-    sp.add_argument("--agent-username", required=True)
+    sp.add_argument("--workspace", default=None)
     sp.add_argument(
-        "--inputs-file", default=None, help="JSON input file (path or @path)"
+        "--task-id", default=None, help="your task: the new one becomes its child"
     )
-    sp.add_argument("--task-id", default=None)
-    sp.add_argument("--channel", default=None)
-
-    # tickets
-    sp = sub.add_parser("ticket-create", help="POST /tickets")
-    add_auth(sp)
-    sp.add_argument("--workspace", required=True)
-    sp.add_argument("--title", required=True)
+    sp.add_argument("--title", default=None)
     sp.add_argument("--description", default=None)
+    sp.add_argument("--agent", default=None, help="the agent to run it (with --capability)")
+    sp.add_argument(
+        "--capability",
+        default=None,
+        help="alone: routed to the workspace agent exposing it",
+    )
+    sp.add_argument(
+        "--params-file", default=None, help="JSON params file (path or @path)"
+    )
+    sp.add_argument("--channel", default=None)
     sp.add_argument(
         "--status",
         default=None,
-        help="backlog (default)|todo|in_progress|in_review|done|canceled",
+        help="board column while nobody runs it: backlog (default)|todo|in_progress|in_review|done|canceled",
     )
     sp.add_argument(
         "--blocked-by",
@@ -230,6 +234,15 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="*",
         default=[],
         help="numbers of the tickets that must finish first, e.g. 12 14",
+    )
+    sp.add_argument("--parent", type=int, default=None, help="number of the parent ticket")
+    sp = sub.add_parser(
+        "task-set-params", help="PATCH /tasks/{task_id} — supply missing params"
+    )
+    add_auth(sp)
+    sp.add_argument("--task", required=True)
+    sp.add_argument(
+        "--params-file", required=True, help="JSON params file (path or @path)"
     )
 
     # automations
@@ -376,23 +389,22 @@ def main(argv=None):
             out = client.blockers(args.workspace)
         elif args.cmd == "agents-tools":
             out = client.agents_tools(args.workspace)
-        elif args.cmd == "agents-execute":
-            inputs = _load(args.inputs_file) if args.inputs_file else None
-            out = client.agents_execute(
-                args.tool_key,
-                args.agent_username,
-                inputs=inputs,
+        elif args.cmd == "task-create":
+            out = client.task_create(
+                workspace_id=args.workspace,
+                title=args.title,
+                description=args.description,
+                agent=args.agent,
+                capability=args.capability,
+                params=_load(args.params_file) if args.params_file else None,
+                blocked_by=args.blocked_by,
+                parent=args.parent,
+                board_status=args.status,
                 task_id=args.task_id,
                 channel_id=args.channel,
             )
-        elif args.cmd == "ticket-create":
-            out = client.ticket_create(
-                args.workspace,
-                args.title,
-                description=args.description,
-                status=args.status,
-                blocked_by=args.blocked_by,
-            )
+        elif args.cmd == "task-set-params":
+            out = client.task_set_params(args.task, _load(args.params_file))
         elif args.cmd == "workflows":
             out = client.workflows_list(args.workspace)
         elif args.cmd == "automations-list":

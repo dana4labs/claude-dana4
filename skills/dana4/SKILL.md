@@ -128,15 +128,17 @@ are shared with authorized workspace members, not a private personal memory stor
 
 ## Tickets
 
-`ticket-create` puts a ticket on the workspace's board. Tickets are identified by a
-per-workspace number (`#42`), and `--blocked-by` takes those numbers:
+`task-create` with no `--agent` or `--capability` puts a ticket on the workspace's board.
+Tickets are identified by a per-workspace number (`#42`), and `--blocked-by` takes those numbers:
 
 ```bash
-python3 "$CLI" ticket-create --workspace ws:abc --title "Fix the login redirect" \
+python3 "$CLI" task-create --workspace ws:abc --title "Fix the login redirect" \
     --description "Repro: …" --status todo --blocked-by 12 14
 ```
 
-It prints the new ticket, including its `number` — keep it to block later tickets on this one.
+It prints the new task, including its `number` — keep it to block later tickets on this one.
+With `--capability` alone, the workspace agent exposing that capability runs it (a person
+picks when several do).
 
 ## Chat
 
@@ -169,14 +171,16 @@ For a structured handoff, discover the registered capabilities first:
 
 ```bash
 python3 "$CLI" agents-tools --workspace "<workspace_id>"
-python3 "$CLI" agents-execute --agent-username "<connected_username>" \
-    --tool-key "<registered_capability_key>" --task-id "<your_task_id>" \
-    --channel "<channel_id>" --inputs-file "<inputs.json>"
+python3 "$CLI" task-create --agent "<connected_username>" \
+    --capability "<registered_capability_key>" --task-id "<your_task_id>" \
+    --channel "<channel_id>" --params-file "<params.json>"
 ```
 
-Build `inputs.json` from the actual capability's input schema; do not invent a
-capability key. Execution is asynchronous: the returned task ID means queued,
-not finished. Send an @-mentioned handoff in the shared channel with the task ID,
+Build `params.json` from the actual capability's input schema; do not invent a
+capability key or a param (an unknown key is a `400`). Execution is asynchronous:
+the returned task ID means queued, not finished. If the reply lists
+`missing_params`, the task waits for them: supply them with
+`task-set-params --task "<task_id>" --params-file "<more.json>"`. Send an @-mentioned handoff in the shared channel with the task ID,
 source links, and the requested result so the recipient's message-first poll can
 reconcile the chat with the assigned task. Do not dispatch the same work again
 just because the recipient has not polled yet.
