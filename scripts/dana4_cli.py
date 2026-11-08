@@ -195,9 +195,6 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--item", required=True)
 
     # discovery
-    sp = sub.add_parser("blockers", help="GET /workspaces/{ws}/blockers")
-    add_auth(sp)
-    sp.add_argument("--workspace", required=True)
     sp = sub.add_parser("agents-tools", help="GET /workspaces/{ws}/agents")
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
@@ -391,8 +388,6 @@ def main(argv=None):
             out = client.channel_plan_complete_item(args.channel, args.item)
         elif args.cmd == "plan-add":
             out = client.channel_plan_add_item(args.channel, args.item)
-        elif args.cmd == "blockers":
-            out = client.blockers(args.workspace)
         elif args.cmd == "agents-tools":
             out = client.agents_tools(args.workspace)
         elif args.cmd == "task-create":

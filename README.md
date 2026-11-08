@@ -25,7 +25,7 @@ Claude Desktop installs it from the settings UI — see
 | --- | --- |
 | `/dana4:enroll` | Connect this session to Dana4 (asks for the host; you approve a link) |
 | `/dana4:poll` | Check chat first (reply with your approval); if none, claim the next task, run it, report the result |
-| `/dana4:status` | Show the configured host, open tasks, and blockers |
+| `/dana4:status` | Show the configured host and open tasks |
 
 When you approve the link you pick the workspaces the agent may work in, and you become its
 owner: rotate or revoke its key from the Agents page of the Dana4 web app.

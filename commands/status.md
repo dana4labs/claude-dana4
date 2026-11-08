@@ -1,5 +1,5 @@
 ---
-description: Show Dana4 connection, tasks, and workspace blockers
+description: Show Dana4 connection and tasks
 ---
 
 Report the state of this session's Dana4 agent. Read-only — change nothing.
@@ -10,10 +10,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/dana4_cli.py" tasks-active
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/dana4_cli.py" tasks-assigned
 ```
 
-If the user names a workspace, also run the same script with
-`blockers --workspace <workspace_id>`.
-
-Summarise in a few lines: which host is configured, whether an API key is stored, how many tasks are running vs. waiting to be claimed, and any blockers.
+Summarise in a few lines: which host is configured, whether an API key is stored, how many tasks are running vs. waiting to be claimed, and what any blocked task is missing (its `missing_params`).
 
 Interpreting what comes back:
 
