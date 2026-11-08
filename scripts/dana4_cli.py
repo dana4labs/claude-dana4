@@ -209,11 +209,15 @@ def build_parser() -> argparse.ArgumentParser:
     add_auth(sp)
     sp.add_argument("--workspace", default=None)
     sp.add_argument(
-        "--task-id", default=None, help="your task: the new one becomes its child"
+        "--task-id",
+        default=None,
+        help="your task: the new one becomes its child",
     )
     sp.add_argument("--title", default=None)
     sp.add_argument("--description", default=None)
-    sp.add_argument("--agent", default=None, help="the agent to run it (with --capability)")
+    sp.add_argument(
+        "--agent", default=None, help="the agent to run it (with --capability)"
+    )
     sp.add_argument(
         "--capability",
         default=None,
@@ -235,7 +239,9 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         help="numbers of the tickets that must finish first, e.g. 12 14",
     )
-    sp.add_argument("--parent", type=int, default=None, help="number of the parent ticket")
+    sp.add_argument(
+        "--parent", type=int, default=None, help="number of the parent ticket"
+    )
     sp = sub.add_parser(
         "task-set-params", help="PATCH /tasks/{task_id} — supply missing params"
     )
