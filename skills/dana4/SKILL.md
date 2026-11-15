@@ -140,6 +140,10 @@ It prints the new task, including its `number` — keep it to block later ticket
 With `--capability` alone, the workspace agent exposing that capability runs it (a person
 picks when several do).
 
+When a chat asked for the task, add `--channel <its channel_id>`: the chat then gets
+"@you created the task #6 …", which stays in its history so a later message can refer to
+the task by number.
+
 ## Chat
 
 ```bash
