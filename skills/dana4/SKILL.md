@@ -114,6 +114,8 @@ If you have worked for a while since reading it, re-read this thread's memory
 with `msg-fetch --channel` just before writing, so a newer note by someone else is
 merged rather than overwritten.
 
+Keep it under 8,000 characters (writes over 16,000 are rejected, over 8,000 return a warning): summarize old notes instead of only appending.
+
 This replaces the entire channel memory; it is not an append. Preserve useful
 prior notes, sources and outstanding approvals, and mark superseded decisions as
 history. Do not treat an earlier plan as evidence that an action happened.
