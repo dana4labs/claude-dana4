@@ -142,11 +142,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--new", required=True)
     sp.add_argument("--task-id", default=None)
     sp.add_argument("--replace-all", action="store_true")
-    sp = sub.add_parser("search", help="GET /workspaces/{ws}/documents/search")
+    sp = sub.add_parser(
+        "search",
+        help="GET /workspaces/{ws}/documents/search (or tickets/search)",
+    )
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
     sp.add_argument("--query", required=True)
     sp.add_argument("--limit", type=int, default=None)
+    sp.add_argument(
+        "--tickets", action="store_true", help="search ticket documents only"
+    )
 
     # messaging
     sp = sub.add_parser("msg-send", help="POST /messages")
@@ -362,7 +368,12 @@ def main(argv=None):
                 workspace_id=args.workspace,
             )
         elif args.cmd == "search":
-            out = client.search(args.workspace, args.query, limit=args.limit)
+            out = client.search(
+                args.workspace,
+                args.query,
+                limit=args.limit,
+                tickets=args.tickets,
+            )
         elif args.cmd == "msg-send":
             out = client.message_send(
                 args.workspace,
