@@ -103,6 +103,8 @@ history rather than leaving an obsolete "Pending" label as the current status.
 
 ## Remembering work across sessions
 
+Use `memory-edit --channel ID --note TEXT` for a new fact and add `--replaces OLD` for an exact correction. This preserves concurrent edits to other facts.
+
 Apply relevant saved preferences to the work itself. Save a stated standing preference
 or correction for future work in this conversation, even without the word “remember”.
 Keep unrelated notes and skip one-off requests and inferred personal details.
