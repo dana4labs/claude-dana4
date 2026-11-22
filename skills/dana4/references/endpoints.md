@@ -161,7 +161,8 @@ capability's input schema, and the task unblocks once nothing required is missin
 ## Documents
 
 ### `GET /workspaces/{workspace_id}/documents` — ✅ — list documents → `Document[]`
-Optional `?path=/folder` (defaults to the root) and `?recursive=true` (`ls -R`).
+Optional `?path=/folder` (defaults to the root) and `?recursive=true` (`ls -R`). Entries under a
+dot-segment (`/.skills`) are hidden from listings and search; list that folder itself to see them.
 ### `GET /workspaces/{workspace_id}/documents/by-path?path=…` — ✅ — get by path → `Document`
 The document path is a **query param**, not a URL segment, so it may contain slashes — URL-encode it
 (e.g. `?path=%2Fmemories%2Fuser_memory.md`).
@@ -292,6 +293,14 @@ checklist item, matching its indent/bullet style.
 ### `GET /workspaces/{workspace_id}/params` — ✅ — workspace-level config
 Returns a JSON object of operator-provided params (API keys, flags, prompts, …). Read these
 instead of hard-coding config.
+
+### `GET /workspaces/{workspace_id}/users/{username}/context` — ✅ — what a member has been working on
+`username` is a member's @-tag (the `@` is optional), e.g. from a document's `authors` (`owner` created it, `last_editor` edited it last;
+`GET` document, listing and search responses carry `authors`). Returns the member's
+`user` (`id`, `display_name`, `username`, `picture_url`), their latest `documents`
+(`id`, `path`, `title`, `role` `owner`|`collaborator`, `updated_at`), the public `threads` they posted
+in (`id`, `title`, `document_id`, `last_message_at`) and the `topics` those threads belong to. Private
+channels never appear. `404` when `username` is not a member of the workspace. CLI: `user-context`.
 
 ### `GET /tasks/{task_id}/params` — ✅ — params merged for a task's run
 Returns a JSON object (run params override workspace params).

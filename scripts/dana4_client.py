@@ -25,6 +25,7 @@ import os
 import pathlib
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Optional
 
@@ -230,9 +231,42 @@ class Dana4Client:
         """POST /tasks/take — claim next task (polling). {task,payload} | null."""
         return self._request("POST", "/tasks/take")
 
-    def tasks_active(self) -> List[Any]:
-        """POST /tasks/active — tasks currently assigned to you."""
-        return self._request("GET", "/tasks/active")
+    def tasks_active(self, channel_id: Optional[str] = None) -> List[Any]:
+        """GET /tasks/active — tasks currently assigned to you.
+
+        `channel_id` keeps only the tasks of that channel (a thread is a channel)."""
+        return self._request(
+            "GET",
+            "/tasks/active",
+            query={"channel_id": channel_id} if channel_id else None,
+        )
+
+    def task_get(self, task_id: str) -> Any:
+        """GET /tasks/{task_id} — the task's ticket and its whole description."""
+        return self._request("GET", f"/tasks/{task_id}")
+
+    def task_step_result(self, task_id: str, step_id: str) -> Any:
+        """GET /tasks/{task_id}/steps/{step_id}/result — a finished step's result
+        in the task's run (null until it has one)."""
+        return self._request("GET", f"/tasks/{task_id}/steps/{step_id}/result")
+
+    def board(self, workspace_id: str) -> List[Any]:
+        """GET /workspaces/{workspace_id}/board — the workspace's cards: in
+        progress, in review, and the unblocked todo ones."""
+        return self._request("GET", f"/workspaces/{workspace_id}/board")
+
+    def user_context(self, workspace_id: str, username: str) -> Any:
+        """GET /workspaces/{workspace_id}/users/{username}/context — what a member
+        has been working on: latest documents, public threads and topics. ``username`` is the
+        member's @-tag (e.g. ``authors.owner.username``), with or without the ``@``."""
+        return self._request(
+            "GET",
+            f"/workspaces/{workspace_id}/users/{urllib.parse.quote(username, safe='')}/context",
+        )
+
+    def workspaces_list(self) -> List[Any]:
+        """GET /workspaces — the workspaces this agent is a member of."""
+        return self._request("GET", "/workspaces")
 
     def tasks_assigned(self) -> List[Any]:
         """POST /tasks/assigned — user-type tasks handed to you personally."""
@@ -308,6 +342,58 @@ class Dana4Client:
     def document_get_by_id(self, document_id: str) -> Any:
         """GET /documents/{document_id}."""
         return self._request("GET", f"/documents/{document_id}")
+
+    def document_source(self, document_id: str) -> Any:
+        """GET /documents/{document_id}/source — {url (signed), asset_id, s3_key}
+        of the document's source asset; 404 when it has none."""
+        return self._request("GET", f"/documents/{document_id}/source")
+
+    def document_messages(
+        self,
+        document_id: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+    ) -> List[Any]:
+        """GET /documents/{document_id}/messages — every thread on a document,
+        newest activity first (a ticket's comments). `since`/`until`: RFC 3339."""
+        query: Dict[str, str] = {}
+        if since is not None:
+            query["since"] = since
+        if until is not None:
+            query["until"] = until
+        return self._request(
+            "GET", f"/documents/{document_id}/messages", query=query or None
+        )
+
+    def document_move(
+        self,
+        from_path: str,
+        to_path: str,
+        task_id: Optional[str] = None,
+        workspace_id: Optional[str] = None,
+    ) -> Any:
+        """POST /documents/move — like `mv`: into an existing folder, or rename.
+        Give ``task_id`` or ``workspace_id``."""
+        body: Dict[str, Any] = {"from": from_path, "to": to_path}
+        if task_id is not None:
+            body["task_id"] = task_id
+        if workspace_id is not None:
+            body["workspace_id"] = workspace_id
+        return self._request("POST", "/documents/move", body=body)
+
+    def folder_create(
+        self,
+        path: str,
+        task_id: Optional[str] = None,
+        workspace_id: Optional[str] = None,
+    ) -> Any:
+        """POST /folders — like `mkdir -p`. Give ``task_id`` or ``workspace_id``."""
+        body: Dict[str, Any] = {"path": path}
+        if task_id is not None:
+            body["task_id"] = task_id
+        if workspace_id is not None:
+            body["workspace_id"] = workspace_id
+        return self._request("POST", "/folders", body=body)
 
     def document_get_by_channel(self, channel_id: str) -> Any:
         """GET /channels/{channel_id}/document."""
@@ -574,6 +660,27 @@ class Dana4Client:
         """GET /workspaces/{workspace_id}/workflows — list available workflows."""
         return self._request("GET", f"/workspaces/{workspace_id}/workflows")
 
+    def workflow_create(
+        self,
+        workspace_id: str,
+        name: str,
+        definition: Optional[str] = None,
+        description: Optional[str] = None,
+        params: Optional[Any] = None,
+    ) -> Any:
+        """POST /workflows — create a workspace workflow from a raw YAML definition."""
+        return self._request(
+            "POST",
+            "/workflows",
+            body={
+                "workspace_id": workspace_id,
+                "name": name,
+                "definition": definition,
+                "description": description,
+                "params": params,
+            },
+        )
+
     def automation_create(
         self,
         workspace_id: str,
@@ -610,25 +717,72 @@ class Dana4Client:
     # ------------------------------------------------------------------ #
     # Assets
     # ------------------------------------------------------------------ #
-    def upload_presigned(
-        self, task_id: str, asset_name: str, file_ext: str
-    ) -> Any:
-        """POST /uploads — get a presigned PUT URL for asset upload."""
-        return self._request(
-            "POST",
-            "/uploads",
-            body={
-                "task_id": task_id,
-                "asset_name": asset_name,
-                "file_ext": file_ext,
-            },
-        )
+    @staticmethod
+    def _scope(
+        task_id: Optional[str], workspace_id: Optional[str]
+    ) -> Dict[str, Any]:
+        body: Dict[str, Any] = {}
+        if task_id is not None:
+            body["task_id"] = task_id
+        if workspace_id is not None:
+            body["workspace_id"] = workspace_id
+        return body
 
-    def asset_register(self, task_id: str, key: str) -> Any:
-        """POST /assets — register an uploaded asset."""
-        return self._request(
-            "POST", "/assets", body={"task_id": task_id, "key": key}
+    def upload_presigned(
+        self,
+        task_id: Optional[str],
+        asset_name: str,
+        file_ext: str,
+        workspace_id: Optional[str] = None,
+    ) -> Any:
+        """POST /uploads — presigned PUT URL. Give ``task_id`` or ``workspace_id``."""
+        body = self._scope(task_id, workspace_id)
+        body.update(asset_name=asset_name, file_ext=file_ext)
+        return self._request("POST", "/uploads", body=body)
+
+    def asset_register(
+        self,
+        task_id: Optional[str],
+        key: str,
+        workspace_id: Optional[str] = None,
+    ) -> Any:
+        """POST /assets — register an upload. Give ``task_id`` or ``workspace_id``."""
+        body = self._scope(task_id, workspace_id)
+        body["key"] = key
+        return self._request("POST", "/assets", body=body)
+
+    def asset_upload(
+        self,
+        path: str,
+        task_id: Optional[str] = None,
+        workspace_id: Optional[str] = None,
+        name: Optional[str] = None,
+    ) -> Any:
+        """Presign, PUT the file's bytes, register: returns the registered asset."""
+        import mimetypes
+
+        path = os.path.expanduser(path)
+        base, ext = os.path.splitext(os.path.basename(path))
+        with open(path, "rb") as fh:
+            data = fh.read()
+        pre = self.upload_presigned(
+            task_id, name or base, ext.lstrip("."), workspace_id
         )
+        # Without it urllib sends application/x-www-form-urlencoded, and S3
+        # serves the asset with that type.
+        ctype = mimetypes.guess_type(path)[0] or "application/octet-stream"
+        req = urllib.request.Request(
+            pre["url"], data=data, method="PUT", headers={"Content-Type": ctype}
+        )
+        where = "<presigned upload URL>"
+        try:
+            urllib.request.urlopen(req, timeout=60).close()
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "replace")
+            raise Dana4Error(e.code, "PUT", where, body) from e
+        except urllib.error.URLError as e:
+            raise Dana4Error(0, "PUT", where, str(e.reason)) from e
+        return self.asset_register(task_id, pre["key"], workspace_id)
 
     # ------------------------------------------------------------------ #
     # Other
