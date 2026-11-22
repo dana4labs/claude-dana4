@@ -21,6 +21,7 @@ Examples:
         --title "X" --content "hello"
     python3 dana4_cli.py msg-send   --workspace ws:abc --message "Done!"
     python3 dana4_cli.py search     --workspace ws:abc --query onboarding
+    python3 dana4_cli.py user-context --workspace ws:abc --user-id u1
 """
 
 import argparse
@@ -111,6 +112,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("board", help="GET /workspaces/{ws}/board")
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
+    sp = sub.add_parser(
+        "user-context",
+        help="GET /workspaces/{ws}/users/{user}/context (a member's recent documents, threads, topics)",
+    )
+    add_auth(sp)
+    sp.add_argument("--workspace", required=True)
+    sp.add_argument("--user-id", required=True)
     sp = sub.add_parser("workspaces", help="GET /workspaces")
     add_auth(sp)
     sp = sub.add_parser("workspace-params", help="GET /workspaces/{ws}/params")
@@ -408,6 +416,8 @@ def main(argv=None):
             out = client.task_step_result(args.task_id, args.step)
         elif args.cmd == "board":
             out = client.board(args.workspace)
+        elif args.cmd == "user-context":
+            out = client.user_context(args.workspace, args.user_id)
         elif args.cmd == "workspaces":
             out = client.workspaces_list()
         elif args.cmd == "workspace-params":

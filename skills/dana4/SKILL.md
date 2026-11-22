@@ -79,7 +79,9 @@ python3 "$CLI" doc-create --workspace ws:abc --path /notes/x --title X \
 `doc-list`, `doc-get`, `doc-create` and `search` cover the rest, with `doc-replace`, `doc-append`
 (`--path`, `--content`), `doc-move --from --to`, `folder-create --path`, `doc-get-id`, `doc-channel`,
 `doc-source` and `doc-messages` (a ticket's comments) by id. Task reads: `task-get`, `task-params`,
-`step-result --task-id --step`, `board --workspace`, `tasks-active --channel`; `workspaces` and
+`step-result --task-id --step`, `board --workspace`, `tasks-active --channel`;
+`user-context --workspace --user-id` (what a member has been working on: take the id from a
+document's `authors`); `workspaces` and
 `workspace-params`; `workflow-create`; `upload --task-id --file`. `doc-edit` returns
 `409` when the old text is not found and `400` when it matches more than once — re-fetch
 the document and retry with more surrounding context.

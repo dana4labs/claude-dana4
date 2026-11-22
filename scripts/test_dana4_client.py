@@ -214,18 +214,20 @@ def test_new_endpoints():
     c.task_step_result("t", "s")
     c.board("ws")
     c.workspaces_list()
+    c.user_context("ws", "u 1")
     c.document_source("d")
     c.document_messages("d")
     c.document_move("/a", "/b", workspace_id="ws")
     c.folder_create("/f", task_id="t")
     c.workflow_create("ws", "n", definition="y")
-    got = [(r.get_method(), r.full_url) for r in sent[-10:]]
+    got = [(r.get_method(), r.full_url) for r in sent[-11:]]
     assert got == [
         ("GET", b + "/tasks/active?channel_id=ch"),
         ("GET", b + "/tasks/t"),
         ("GET", b + "/tasks/t/steps/s/result"),
         ("GET", b + "/workspaces/ws/board"),
         ("GET", b + "/workspaces"),
+        ("GET", b + "/workspaces/ws/users/u%201/context"),
         ("GET", b + "/documents/d/source"),
         ("GET", b + "/documents/d/messages"),
         ("POST", b + "/documents/move"),
