@@ -260,7 +260,8 @@ class Dana4Client:
         has been working on: latest documents, public threads and topics. The id
         comes from a document's ``authors.owner.id`` / ``authors.last_editor.id``."""
         return self._request(
-            "GET", f"/workspaces/{workspace_id}/users/{urllib.parse.quote(user_id, safe='')}/context"
+            "GET",
+            f"/workspaces/{workspace_id}/users/{urllib.parse.quote(user_id, safe='')}/context",
         )
 
     def workspaces_list(self) -> List[Any]:
