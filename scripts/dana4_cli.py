@@ -188,19 +188,25 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         sp = sub.add_parser(name, help=verb)
         add_auth(sp)
-        sp.add_argument("--workspace", default=None, help="in a chat (no --task-id)")
+        sp.add_argument(
+            "--workspace", default=None, help="in a chat (no --task-id)"
+        )
         sp.add_argument("--path", required=True)
         sp.add_argument("--content", required=True)
         sp.add_argument("--task-id", default=None)
     sp = sub.add_parser("doc-move", help="POST /documents/move (like mv)")
     add_auth(sp)
-    sp.add_argument("--workspace", default=None, help="in a chat (no --task-id)")
+    sp.add_argument(
+        "--workspace", default=None, help="in a chat (no --task-id)"
+    )
     sp.add_argument("--from", dest="from_path", required=True)
     sp.add_argument("--to", dest="to_path", required=True)
     sp.add_argument("--task-id", default=None)
     sp = sub.add_parser("folder-create", help="POST /folders (like mkdir -p)")
     add_auth(sp)
-    sp.add_argument("--workspace", default=None, help="in a chat (no --task-id)")
+    sp.add_argument(
+        "--workspace", default=None, help="in a chat (no --task-id)"
+    )
     sp.add_argument("--path", required=True)
     sp.add_argument("--task-id", default=None)
     sp = sub.add_parser("doc-edit", help="POST /documents/edit")
