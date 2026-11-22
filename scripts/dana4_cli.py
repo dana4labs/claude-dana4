@@ -51,6 +51,21 @@ def _print(obj):
     print(json.dumps(obj, indent=2, ensure_ascii=False))
 
 
+def _upload(client, task_id, file, name):
+    """Presign, PUT the bytes, register: returns the registered asset."""
+    import urllib.request
+
+    base, ext = os.path.splitext(os.path.basename(file))
+    with open(os.path.expanduser(file), "rb") as fh:
+        data = fh.read()
+    pre = client.upload_presigned(task_id, name or base, ext.lstrip("."))
+    url = pre["url"] if isinstance(pre, dict) else pre
+    urllib.request.urlopen(
+        urllib.request.Request(url, data=data, method="PUT"), timeout=60
+    ).close()
+    return client.asset_register(task_id, pre["key"])
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="dana4_cli", description="Dana4 SDK REST CLI"
@@ -95,6 +110,27 @@ def build_parser() -> argparse.ArgumentParser:
     add_auth(sp)
     sp = sub.add_parser("tasks-active", help="GET /tasks/active")
     add_auth(sp)
+    sp.add_argument("--channel", default=None, help="only this channel's tasks")
+    sp = sub.add_parser("task-get", help="GET /tasks/{task_id}")
+    add_auth(sp)
+    sp.add_argument("--task-id", required=True)
+    sp = sub.add_parser("task-params", help="GET /tasks/{task_id}/params")
+    add_auth(sp)
+    sp.add_argument("--task-id", required=True)
+    sp = sub.add_parser(
+        "step-result", help="GET /tasks/{task_id}/steps/{step}/result"
+    )
+    add_auth(sp)
+    sp.add_argument("--task-id", required=True)
+    sp.add_argument("--step", required=True)
+    sp = sub.add_parser("board", help="GET /workspaces/{ws}/board")
+    add_auth(sp)
+    sp.add_argument("--workspace", required=True)
+    sp = sub.add_parser("workspaces", help="GET /workspaces")
+    add_auth(sp)
+    sp = sub.add_parser("workspace-params", help="GET /workspaces/{ws}/params")
+    add_auth(sp)
+    sp.add_argument("--workspace", required=True)
     sp = sub.add_parser("tasks-assigned", help="GET /tasks/assigned")
     add_auth(sp)
     sp = sub.add_parser("tasks-unassigned", help="GET /tasks/unassigned")
@@ -132,6 +168,41 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--task-id", default=None)
     sp.add_argument("--channel", default=None, help="chat channel it came from")
     sp.add_argument("--type", default="default")
+    sp = sub.add_parser("doc-get-id", help="GET /documents/{id}")
+    add_auth(sp)
+    sp.add_argument("--document-id", required=True)
+    sp = sub.add_parser("doc-channel", help="GET /channels/{id}/document")
+    add_auth(sp)
+    sp.add_argument("--channel", required=True)
+    sp = sub.add_parser("doc-source", help="GET /documents/{id}/source")
+    add_auth(sp)
+    sp.add_argument("--document-id", required=True)
+    sp = sub.add_parser("doc-messages", help="GET /documents/{id}/messages")
+    add_auth(sp)
+    sp.add_argument("--document-id", required=True)
+    sp.add_argument("--since", default=None)
+    sp.add_argument("--until", default=None)
+    for name, verb in (
+        ("doc-replace", "POST /documents/replace"),
+        ("doc-append", "POST /documents/append"),
+    ):
+        sp = sub.add_parser(name, help=verb)
+        add_auth(sp)
+        sp.add_argument("--workspace", default=None, help="in a chat (no --task-id)")
+        sp.add_argument("--path", required=True)
+        sp.add_argument("--content", required=True)
+        sp.add_argument("--task-id", default=None)
+    sp = sub.add_parser("doc-move", help="POST /documents/move (like mv)")
+    add_auth(sp)
+    sp.add_argument("--workspace", default=None, help="in a chat (no --task-id)")
+    sp.add_argument("--from", dest="from_path", required=True)
+    sp.add_argument("--to", dest="to_path", required=True)
+    sp.add_argument("--task-id", default=None)
+    sp = sub.add_parser("folder-create", help="POST /folders (like mkdir -p)")
+    add_auth(sp)
+    sp.add_argument("--workspace", default=None, help="in a chat (no --task-id)")
+    sp.add_argument("--path", required=True)
+    sp.add_argument("--task-id", default=None)
     sp = sub.add_parser("doc-edit", help="POST /documents/edit")
     add_auth(sp)
     sp.add_argument(
@@ -258,6 +329,19 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("workflows", help="GET /workspaces/{ws}/workflows")
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
+    sp = sub.add_parser("workflow-create", help="POST /workflows")
+    add_auth(sp)
+    sp.add_argument("--workspace", required=True)
+    sp.add_argument("--name", required=True)
+    sp.add_argument("--definition-file", default=None, help="YAML file")
+    sp.add_argument("--description", default=None)
+    sp = sub.add_parser(
+        "upload", help="POST /uploads, PUT the file, POST /assets"
+    )
+    add_auth(sp)
+    sp.add_argument("--task-id", required=True)
+    sp.add_argument("--file", required=True)
+    sp.add_argument("--name", default=None, help="default: the file's name")
     sp = sub.add_parser(
         "automations-list", help="GET /workspaces/{ws}/automations"
     )
@@ -322,7 +406,67 @@ def main(argv=None):
         elif args.cmd == "tasks-take":
             out = client.tasks_take()
         elif args.cmd == "tasks-active":
-            out = client.tasks_active()
+            out = client.tasks_active(channel_id=args.channel)
+        elif args.cmd == "task-get":
+            out = client.task_get(args.task_id)
+        elif args.cmd == "task-params":
+            out = client.task_params(args.task_id)
+        elif args.cmd == "step-result":
+            out = client.task_step_result(args.task_id, args.step)
+        elif args.cmd == "board":
+            out = client.board(args.workspace)
+        elif args.cmd == "workspaces":
+            out = client.workspaces_list()
+        elif args.cmd == "workspace-params":
+            out = client.workspace_params(args.workspace)
+        elif args.cmd == "doc-get-id":
+            out = client.document_get_by_id(args.document_id)
+        elif args.cmd == "doc-channel":
+            out = client.document_get_by_channel(args.channel)
+        elif args.cmd == "doc-source":
+            out = client.document_source(args.document_id)
+        elif args.cmd == "doc-messages":
+            out = client.document_messages(
+                args.document_id, since=args.since, until=args.until
+            )
+        elif args.cmd in ("doc-replace", "doc-append"):
+            fn = (
+                client.document_replace
+                if args.cmd == "doc-replace"
+                else client.document_append
+            )
+            out = fn(
+                args.path,
+                args.content,
+                task_id=args.task_id,
+                workspace_id=args.workspace,
+            )
+        elif args.cmd == "doc-move":
+            out = client.document_move(
+                args.from_path,
+                args.to_path,
+                task_id=args.task_id,
+                workspace_id=args.workspace,
+            )
+        elif args.cmd == "folder-create":
+            out = client.folder_create(
+                args.path, task_id=args.task_id, workspace_id=args.workspace
+            )
+        elif args.cmd == "workflow-create":
+            definition = None
+            if args.definition_file:
+                with open(
+                    os.path.expanduser(args.definition_file), encoding="utf-8"
+                ) as fh:
+                    definition = fh.read()
+            out = client.workflow_create(
+                args.workspace,
+                args.name,
+                definition=definition,
+                description=args.description,
+            )
+        elif args.cmd == "upload":
+            out = _upload(client, args.task_id, args.file, args.name)
         elif args.cmd == "tasks-assigned":
             out = client.tasks_assigned()
         elif args.cmd == "tasks-unassigned":
