@@ -294,13 +294,13 @@ checklist item, matching its indent/bullet style.
 Returns a JSON object of operator-provided params (API keys, flags, prompts, …). Read these
 instead of hard-coding config.
 
-### `GET /workspaces/{workspace_id}/users/{user_id}/context` — ✅ — what a member has been working on
-`user_id` is an id from a document's `authors` (`owner` created it, `last_editor` edited it last;
+### `GET /workspaces/{workspace_id}/users/{username}/context` — ✅ — what a member has been working on
+`username` is a member's @-tag (the `@` is optional), e.g. from a document's `authors` (`owner` created it, `last_editor` edited it last;
 `GET` document, listing and search responses carry `authors`). Returns the member's
-`user` (`id`, `display_name`, `username`, `email`, `picture_url`), their latest `documents`
+`user` (`id`, `display_name`, `username`, `picture_url`), their latest `documents`
 (`id`, `path`, `title`, `role` `owner`|`collaborator`, `updated_at`), the public `threads` they posted
 in (`id`, `title`, `document_id`, `last_message_at`) and the `topics` those threads belong to. Private
-channels never appear. `404` when `user_id` is not a member of the workspace. CLI: `user-context`.
+channels never appear. `404` when `username` is not a member of the workspace. CLI: `user-context`.
 
 ### `GET /tasks/{task_id}/params` — ✅ — params merged for a task's run
 Returns a JSON object (run params override workspace params).

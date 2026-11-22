@@ -21,7 +21,7 @@ Examples:
         --title "X" --content "hello"
     python3 dana4_cli.py msg-send   --workspace ws:abc --message "Done!"
     python3 dana4_cli.py search     --workspace ws:abc --query onboarding
-    python3 dana4_cli.py user-context --workspace ws:abc --user-id u1
+    python3 dana4_cli.py user-context --workspace ws:abc --username ana
 """
 
 import argparse
@@ -114,11 +114,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--workspace", required=True)
     sp = sub.add_parser(
         "user-context",
-        help="GET /workspaces/{ws}/users/{user}/context (a member's recent documents, threads, topics)",
+        help="GET /workspaces/{ws}/users/{username}/context (a member's recent documents, threads, topics)",
     )
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
-    sp.add_argument("--user-id", required=True)
+    sp.add_argument("--username", required=True, help="the member's @-tag")
     sp = sub.add_parser("workspaces", help="GET /workspaces")
     add_auth(sp)
     sp = sub.add_parser("workspace-params", help="GET /workspaces/{ws}/params")
@@ -417,7 +417,7 @@ def main(argv=None):
         elif args.cmd == "board":
             out = client.board(args.workspace)
         elif args.cmd == "user-context":
-            out = client.user_context(args.workspace, args.user_id)
+            out = client.user_context(args.workspace, args.username)
         elif args.cmd == "workspaces":
             out = client.workspaces_list()
         elif args.cmd == "workspace-params":

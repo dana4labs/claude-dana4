@@ -255,13 +255,13 @@ class Dana4Client:
         progress, in review, and the unblocked todo ones."""
         return self._request("GET", f"/workspaces/{workspace_id}/board")
 
-    def user_context(self, workspace_id: str, user_id: str) -> Any:
-        """GET /workspaces/{workspace_id}/users/{user_id}/context — what a member
-        has been working on: latest documents, public threads and topics. The id
-        comes from a document's ``authors.owner.id`` / ``authors.last_editor.id``."""
+    def user_context(self, workspace_id: str, username: str) -> Any:
+        """GET /workspaces/{workspace_id}/users/{username}/context — what a member
+        has been working on: latest documents, public threads and topics. ``username`` is the
+        member's @-tag (e.g. ``authors.owner.username``), with or without the ``@``."""
         return self._request(
             "GET",
-            f"/workspaces/{workspace_id}/users/{urllib.parse.quote(user_id, safe='')}/context",
+            f"/workspaces/{workspace_id}/users/{urllib.parse.quote(username, safe='')}/context",
         )
 
     def workspaces_list(self) -> List[Any]:
