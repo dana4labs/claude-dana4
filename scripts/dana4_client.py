@@ -549,9 +549,15 @@ class Dana4Client:
         Answers with a ChatThread: {channel_id, intent, plan, memory, messages}."""
         return self._request("POST", "/chats/take")
 
-    def channel_memory_edit(self, channel_id: str, note: str, replaces: Optional[str] = None) -> Any:
+    def channel_memory_edit(
+        self, channel_id: str, note: str, replaces: Optional[str] = None
+    ) -> Any:
         """Append one durable fact or replace a unique existing passage."""
-        return self._request("PATCH", f"/channels/{channel_id}/memory", body={"note": note, "replaces": replaces})
+        return self._request(
+            "PATCH",
+            f"/channels/{channel_id}/memory",
+            body={"note": note, "replaces": replaces},
+        )
 
     def channel_memory_set(self, channel_id: str, memory: str) -> Any:
         """Replace the channel's whole shared memory; merge prior notes first."""

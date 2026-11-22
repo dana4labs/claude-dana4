@@ -252,7 +252,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--memory", required=True, help="full markdown, not just new notes"
     )
 
-    sp = sub.add_parser("memory-edit", help="Append one fact or correct an existing passage")
+    sp = sub.add_parser(
+        "memory-edit", help="Append one fact or correct an existing passage"
+    )
     add_auth(sp)
     sp.add_argument("--channel", required=True)
     sp.add_argument("--note", required=True)
@@ -549,7 +551,9 @@ def main(argv=None):
         elif args.cmd == "dms":
             out = client.private_channels(args.workspace)
         elif args.cmd == "memory-edit":
-            out = client.channel_memory_edit(args.channel,args.note,args.replaces)
+            out = client.channel_memory_edit(
+                args.channel, args.note, args.replaces
+            )
         elif args.cmd == "memory-set":
             out = client.channel_memory_set(args.channel, args.memory)
         elif args.cmd == "plan-set":
