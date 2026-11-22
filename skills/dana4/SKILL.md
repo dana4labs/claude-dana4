@@ -101,6 +101,10 @@ Keep the same document IDs when iterating. Before a final handoff, reconcile the
 current status summary with the actual latest results; preserve old notes as
 history rather than leaving an obsolete "Pending" label as the current status.
 
+## Recurring work in chat
+
+For a recurring request, use `automation-propose --channel ID --request-message ID --name NAME --freq daily --time HH:MM`. Supply the existing workflow ID or instructions to execute in this conversation each time. The platform shows the requester the exact approval command. Report a proposal as pending until it is enabled. When a `scheduled` message addresses you, perform the work once using current sources and verify the requested result.
+
 ## Remembering work across sessions
 
 Use `memory-edit --channel ID --note TEXT` for a new fact and add `--replaces OLD` for an exact correction. This preserves concurrent edits to other facts.
