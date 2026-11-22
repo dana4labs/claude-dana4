@@ -355,12 +355,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
-    sp = sub.add_parser("automation-propose", help="Propose a recurring action in a conversation")
+    sp = sub.add_parser(
+        "automation-propose",
+        help="Propose a recurring action in a conversation",
+    )
     add_auth(sp)
     sp.add_argument("--channel", required=True)
     sp.add_argument("--request-message", required=True)
     sp.add_argument("--name", required=True)
-    sp.add_argument("--freq", choices=["daily", "weekly", "monthly"], required=True)
+    sp.add_argument(
+        "--freq", choices=["daily", "weekly", "monthly"], required=True
+    )
     sp.add_argument("--day", type=int)
     sp.add_argument("--time", required=True, help="UTC, HH:MM")
     source = sp.add_mutually_exclusive_group(required=True)
@@ -596,10 +601,18 @@ def main(argv=None):
         elif args.cmd == "automations-list":
             out = client.automations_list(args.workspace)
         elif args.cmd == "automation-propose":
-            out = client.automation_propose(args.channel, dict(
-                request_message_id=args.request_message, name=args.name, schedule_frequency=args.freq,
-                schedule_day=args.day, schedule_time=args.time, workflow_id=args.workflow_id, instructions=args.instructions,
-            ))
+            out = client.automation_propose(
+                args.channel,
+                dict(
+                    request_message_id=args.request_message,
+                    name=args.name,
+                    schedule_frequency=args.freq,
+                    schedule_day=args.day,
+                    schedule_time=args.time,
+                    workflow_id=args.workflow_id,
+                    instructions=args.instructions,
+                ),
+            )
         elif args.cmd == "automation-create":
             out = client.automation_create(
                 args.workspace,
