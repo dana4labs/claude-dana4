@@ -103,6 +103,10 @@ history rather than leaving an obsolete "Pending" label as the current status.
 
 ## Remembering work across sessions
 
+Apply relevant saved preferences to the work itself. Save a stated standing preference
+or correction for future work in this conversation, even without the word “remember”.
+Keep unrelated notes and skip one-off requests and inferred personal details.
+
 `msg-fetch` and `msg-next` return a thread's `memory` with its messages. For
 decisions and progress worth retaining in this conversation, read that field,
 merge concise current notes, then save the full markdown. Pass it through a
