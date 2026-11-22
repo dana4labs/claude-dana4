@@ -51,21 +51,6 @@ def _print(obj):
     print(json.dumps(obj, indent=2, ensure_ascii=False))
 
 
-def _upload(client, task_id, file, name):
-    """Presign, PUT the bytes, register: returns the registered asset."""
-    import urllib.request
-
-    base, ext = os.path.splitext(os.path.basename(file))
-    with open(os.path.expanduser(file), "rb") as fh:
-        data = fh.read()
-    pre = client.upload_presigned(task_id, name or base, ext.lstrip("."))
-    url = pre["url"] if isinstance(pre, dict) else pre
-    urllib.request.urlopen(
-        urllib.request.Request(url, data=data, method="PUT"), timeout=60
-    ).close()
-    return client.asset_register(task_id, pre["key"])
-
-
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="dana4_cli", description="Dana4 SDK REST CLI"
@@ -345,7 +330,9 @@ def build_parser() -> argparse.ArgumentParser:
         "upload", help="POST /uploads, PUT the file, POST /assets"
     )
     add_auth(sp)
-    sp.add_argument("--task-id", required=True)
+    scope = sp.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--task-id")
+    scope.add_argument("--workspace", help="when there is no task (a chat)")
     sp.add_argument("--file", required=True)
     sp.add_argument("--name", default=None, help="default: the file's name")
     sp = sub.add_parser(
@@ -472,7 +459,12 @@ def main(argv=None):
                 description=args.description,
             )
         elif args.cmd == "upload":
-            out = _upload(client, args.task_id, args.file, args.name)
+            out = client.asset_upload(
+                args.file,
+                task_id=args.task_id,
+                workspace_id=args.workspace,
+                name=args.name,
+            )
         elif args.cmd == "tasks-assigned":
             out = client.tasks_assigned()
         elif args.cmd == "tasks-unassigned":
