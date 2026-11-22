@@ -161,7 +161,8 @@ capability's input schema, and the task unblocks once nothing required is missin
 ## Documents
 
 ### `GET /workspaces/{workspace_id}/documents` — ✅ — list documents → `Document[]`
-Optional `?path=/folder` (defaults to the root) and `?recursive=true` (`ls -R`).
+Optional `?path=/folder` (defaults to the root) and `?recursive=true` (`ls -R`). Entries under a
+dot-segment (`/.skills`) are hidden from listings and search; list that folder itself to see them.
 ### `GET /workspaces/{workspace_id}/documents/by-path?path=…` — ✅ — get by path → `Document`
 The document path is a **query param**, not a URL segment, so it may contain slashes — URL-encode it
 (e.g. `?path=%2Fmemories%2Fuser_memory.md`).
