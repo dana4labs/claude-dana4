@@ -102,11 +102,6 @@ def build_parser() -> argparse.ArgumentParser:
         default="workspace",
     )
     sp.add_argument("--id")
-    sp.add_argument(
-        "--navigation",
-        action="store_true",
-        help="Only the model-ready navigation, without the raw facts",
-    )
 
     # tasks
     sp = sub.add_parser("tasks-take", help="POST /tasks/take")
@@ -422,9 +417,7 @@ def main(argv=None):
                 schema, bio=args.bio, description=args.desc
             )
         elif args.cmd == "context-map":
-            out = client.context_map(
-                args.workspace, args.kind, args.id, facts=not args.navigation
-            )
+            out = client.context_map(args.workspace, args.kind, args.id)
         elif args.cmd == "tasks-take":
             out = client.tasks_take()
         elif args.cmd == "tasks-active":

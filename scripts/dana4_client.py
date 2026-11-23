@@ -404,9 +404,9 @@ class Dana4Client:
         workspace_id: str,
         kind: str = "workspace",
         anchor_id: Optional[str] = None,
-        facts: bool = True,
     ) -> Any:
-        query = {"kind": kind, "facts": str(facts).lower()}
+        """The project context around an anchor: `{"context": "<text>"}`."""
+        query = {"kind": kind}
         if anchor_id is not None:
             query["id"] = anchor_id
         return self._request(
