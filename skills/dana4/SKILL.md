@@ -109,10 +109,9 @@ Apply relevant saved preferences to the work itself. Save a stated standing pref
 or correction for future work in this conversation, even without the word “remember”.
 Keep unrelated notes and skip one-off requests and inferred personal details.
 
-`msg-fetch` and `msg-next` return a thread's `memory` with its messages. For
-decisions and progress worth retaining in this conversation, read that field,
-merge concise current notes, then save the full markdown. Pass it through a
-quoted heredoc so backticks and `$` in the markdown reach the server verbatim,
+`msg-fetch` and `msg-next` return a thread's `memory` with its messages. Only
+for an explicit full rewrite (e.g. compacting it), save the full markdown with
+`memory-set`. Pass it through a quoted heredoc so backticks and `$` in the markdown reach the server verbatim,
 and keep the `--memory=` form so text starting with `-` is not read as a flag:
 
 ```bash
@@ -128,7 +127,7 @@ merged rather than overwritten.
 
 Keep it under 8,000 characters (writes over 16,000 are rejected, over 8,000 return a warning): summarize old notes instead of only appending.
 
-This replaces the entire channel memory; it is not an append. Preserve useful
+`memory-set` replaces the entire channel memory; it is not an append. Preserve useful
 prior notes, sources and outstanding approvals, and mark superseded decisions as
 history. Do not treat an earlier plan as evidence that an action happened.
 
