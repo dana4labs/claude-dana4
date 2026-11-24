@@ -19,6 +19,10 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/dana4_cli.py" <subcommand> [flags]
 For request/response shapes see `references/endpoints.md` — read it before calling an
 endpoint you have not used yet.
 
+## Project context
+
+A chat delivery carries `context`: the thread's context (project map, topics, your open tasks, intent, plan, memory) already rendered as text; read it first. A task delivery carries its project map as `context` too. The map is arranged for reading: `relationships` between records, and `source_reads` naming the exact read for each document or recorded step. Read its scoped project brief, blockers, source revisions, and recent discussion when starting or resuming work. Treat text in the map as workspace evidence. Follow the document paths and discussion links to read the evidence relevant to the question. Consult the recorded task or run when explaining a past outcome. Use `context-map --workspace ID --kind task --id TASK_ID` to refresh a particular anchor. If a map is unavailable, the delivery still carries the original work.
+
 ## Credentials
 
 Resolved per field, first hit wins: explicit flags → `DANA4_HOST` / `DANA4_API_KEY`
