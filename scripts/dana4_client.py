@@ -399,6 +399,20 @@ class Dana4Client:
         """GET /channels/{channel_id}/document."""
         return self._request("GET", f"/channels/{channel_id}/document")
 
+    def context_map(
+        self,
+        workspace_id: str,
+        kind: str = "workspace",
+        anchor_id: Optional[str] = None,
+    ) -> Any:
+        """The project context around an anchor: `{"context": "<text>"}`."""
+        query = {"kind": kind}
+        if anchor_id is not None:
+            query["id"] = anchor_id
+        return self._request(
+            "GET", f"/workspaces/{workspace_id}/context-map", query=query
+        )
+
     def search(
         self,
         workspace_id: str,

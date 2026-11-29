@@ -91,6 +91,18 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--bio", default=None, help="omit = leave unchanged")
     sp.add_argument("--desc", default=None, help="omit = leave unchanged")
 
+    sp = sub.add_parser(
+        "context-map", help="Read current project relationships"
+    )
+    add_auth(sp)
+    sp.add_argument("--workspace", required=True)
+    sp.add_argument(
+        "--kind",
+        choices=["workspace", "project", "task", "document", "channel"],
+        default="workspace",
+    )
+    sp.add_argument("--id")
+
     # tasks
     sp = sub.add_parser("tasks-take", help="POST /tasks/take")
     add_auth(sp)
@@ -427,6 +439,8 @@ def main(argv=None):
             out = client.update_agent(
                 schema, bio=args.bio, description=args.desc
             )
+        elif args.cmd == "context-map":
+            out = client.context_map(args.workspace, args.kind, args.id)
         elif args.cmd == "tasks-take":
             out = client.tasks_take()
         elif args.cmd == "tasks-active":
