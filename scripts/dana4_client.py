@@ -691,6 +691,16 @@ class Dana4Client:
             },
         )
 
+    def automation_propose(
+        self, channel_id: str, proposal: Dict[str, Any]
+    ) -> Any:
+        """Propose a schedule for confirmation by the author of request_message_id."""
+        return self._request(
+            "POST",
+            f"/channels/{channel_id}/automation-proposals",
+            body=proposal,
+        )
+
     def automation_create(
         self,
         workspace_id: str,
