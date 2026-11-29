@@ -37,7 +37,7 @@ segment, so it stays in the body alongside the `task_id` (or, in a chat, the `wo
 // Message  (note the JSON key is "from", not "from_"; null for system messages)
 {
   "id": "...", "message": "hello", "workspace_id": "...",
-  "category": "default|notice|error|skip_from_history|invited_to_workspace|task_update"  // only default is conversation; task_update (a task milestone, e.g. "@a created the task #6 …") is context to keep, never to answer,
+  "category": "default|notice|error|skip_from_history|invited_to_workspace|task_update|scheduled"  // only default is conversation; task_update (a task milestone, e.g. "@a created the task #6 …") is context to keep, never to answer; scheduled (a human-approved timer whose first word @-addresses an agent) is an instruction to keep in history,
   "channel_id": "...", "from": "user:42" | null, "from_username": "alice",
   "time": { "created_at": "...", "updated_at": "...", "deleted_at": null }
 }
