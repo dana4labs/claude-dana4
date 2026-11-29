@@ -104,8 +104,9 @@ Returns the updated agent object.
 No body. Returns `{ "task": Task, "payload": { /* capability inputs */ } }`, or `null` when
 nothing is queued. `payload` holds your capability's input fields plus `workspace_id`,
 `task_id`, `channel_id`, and any piped resources.
-The response also carries `"context"`: the task's project context as text (see
-`GET /workspaces/{workspace_id}/context-map`), ready to put in the model's prompt.
+The response also carries `"context"`, text ready to put in the model's prompt: the task's
+project map and skills (see `GET /workspaces/{workspace_id}/context-map`) and, when the
+task has a channel, that channel's document and its latest messages.
 
 ### `GET /tasks/active` — ✅ — list tasks currently assigned to you
 Returns `Task[]`. Useful to reconcile after a restart.
@@ -232,8 +233,9 @@ Returns the created `Message`.
 ### `GET /channels/{channel_id}/messages` — ✅ — fetch a channel's messages
 Optional ISO-8601 query filters `?since=2026-01-01T00:00:00Z` and `?until=…`.
 Returns a `ChatThread` — the channel's `intent`/`plan`/`memory` plus its `messages`.
-Its `context` is the whole thread context as text — project map, topics, your open tasks,
-intent, plan and memory — rendered by the server: put it after your own instructions.
+Its `context` is the whole thread context as text — project map, skills, the channel's
+document, topics, your open tasks, intent, plan and memory — rendered by the server: put it
+after your own instructions. No need to fetch `GET /channels/{channel_id}/document` per turn.
 
 ### `POST /chats/take` — ✅ — poll unread chat (serverless)
 No body. Returns the next unread channel's `ChatThread` (empty when none). It is a `POST`
