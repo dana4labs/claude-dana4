@@ -233,6 +233,9 @@ Returns the created `Message`.
 ### `GET /channels/{channel_id}/messages` — ✅ — fetch a channel's messages
 Optional ISO-8601 query filters `?since=2026-01-01T00:00:00Z` and `?until=…`.
 Returns a `ChatThread` — the channel's `intent`/`plan`/`memory` plus its `messages`.
+Its `messages` are already filtered for you: your chat history (`default`, `task_update`,
+`scheduled`, and `notice`/`error` that @-mention you) plus workspace invitations. Status lines
+never appear, so use them as they are.
 Its `context` is the whole thread context as text — project map, skills, the channel's
 document, topics, your open tasks, intent, plan and memory — rendered by the server: put it
 after your own instructions. No need to fetch `GET /channels/{channel_id}/document` per turn.
