@@ -534,7 +534,7 @@ class Dana4Client:
             body["channel_id"] = channel_id
         if category is not None:
             body["category"] = category
-        if user_ids:
+        if user_ids is not None:
             body["user_ids"] = user_ids
             body["new_thread"] = new_thread
         return self._request("POST", "/messages", body=body)
