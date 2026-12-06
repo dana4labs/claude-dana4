@@ -171,6 +171,7 @@ the task by number.
 python3 "$CLI" msg-next                          # the agent inbox
 python3 "$CLI" msg-fetch --channel ch:1          # a channel's history
 python3 "$CLI" msg-send --workspace ws:abc --channel ch:1 --message "Done!"
+python3 "$CLI" msg-send --workspace ws:abc --to user:1 --new-thread --message "Quick question"  # new DM thread
 ```
 
 `msg-next` (`POST /chats/take`) is the **agent inbox, not the channel log**: it returns

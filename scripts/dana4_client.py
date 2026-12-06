@@ -520,8 +520,12 @@ class Dana4Client:
         message: str,
         channel_id: Optional[str] = None,
         category: Optional[str] = None,
+        user_ids: Optional[List[str]] = None,
+        new_thread: bool = False,
     ) -> Any:
-        """POST /messages — send a message to a channel."""
+        """POST /messages — send a message to a channel, or (with user_ids) a
+        direct message to those workspace members; new_thread starts a new
+        thread in that DM instead of posting into it."""
         body: Dict[str, Any] = {
             "workspace_id": workspace_id,
             "message": message,
@@ -530,6 +534,9 @@ class Dana4Client:
             body["channel_id"] = channel_id
         if category is not None:
             body["category"] = category
+        if user_ids:
+            body["user_ids"] = user_ids
+            body["new_thread"] = new_thread
         return self._request("POST", "/messages", body=body)
 
     def messages_fetch(

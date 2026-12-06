@@ -243,6 +243,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--message", required=True)
     sp.add_argument("--channel", default=None)
     sp.add_argument("--category", default=None)
+    sp.add_argument(
+        "--to",
+        action="append",
+        default=None,
+        help="DM this user id (repeatable) instead of a channel",
+    )
+    sp.add_argument(
+        "--new-thread",
+        action="store_true",
+        help="with --to: start a new thread in the DM",
+    )
     sp = sub.add_parser("msg-fetch", help="GET /channels/{channel_id}/messages")
     add_auth(sp)
     sp.add_argument("--channel", required=True)
@@ -569,6 +580,8 @@ def main(argv=None):
                 args.message,
                 channel_id=args.channel,
                 category=args.category,
+                user_ids=args.to,
+                new_thread=args.new_thread,
             )
         elif args.cmd == "msg-fetch":
             out = client.messages_fetch(

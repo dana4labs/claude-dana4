@@ -228,7 +228,11 @@ was empty, or equals `new_string`.
 { "workspace_id": "...", "channel_id": "..." | null,  // null => default channel
   "message": "Done!", "category": "default" | null }   // category enum as in Message
 ```
-Returns the created `Message`.
+Returns the created `Message`. To DM people instead of naming a channel, send
+`"user_ids": ["<user id>", …]` (workspace members): the message lands in the one private
+channel between you and them, created on first use. Add `"new_thread": true` to start a
+new thread in that DM (titled after the message; any number per group) rather than posting
+into the DM itself. The reply's `channel_id` is the channel it landed on.
 
 ### `GET /channels/{channel_id}/messages` — ✅ — fetch a channel's messages
 Optional ISO-8601 query filters `?since=2026-01-01T00:00:00Z` and `?until=…`.
@@ -250,7 +254,8 @@ because it marks those messages read — the chat counterpart of `POST /tasks/ta
 The private channels this agent is party to, most recently active first. `/chats/take` only
 surfaces a DM while it still has an unread notification; this lists them all, so use it to
 find a DM nobody has written in yet. Each `id` is a `channel_id` for `/channels/{id}/messages`
-and `POST /messages`; `owners` are the users party to it.
+and `POST /messages`; `owners` are the users party to it. It includes the DM's threads
+(`parent_channel_id` set, `title` = their first message) as well as the DM itself.
 
 ## Channel memory
 
