@@ -242,7 +242,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--workspace", required=True)
     sp.add_argument("--message", required=True)
     sp.add_argument("--channel", default=None)
-    sp.add_argument("--category", default=None)
+    sp.add_argument(
+        "--category",
+        default=None,
+        choices=["default", "error", "skip_from_history"],
+    )
     sp.add_argument(
         "--to",
         action="append",

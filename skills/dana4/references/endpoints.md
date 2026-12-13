@@ -226,7 +226,7 @@ was empty, or equals `new_string`.
 ### `POST /messages` — ✅ — send a message to a channel
 ```jsonc
 { "workspace_id": "...", "channel_id": "..." | null,  // null => default channel
-  "message": "Done!", "category": "default" | null }   // category enum as in Message
+  "message": "Done!", "category": "default" | null }   // default | error | skip_from_history; others → 400
 ```
 Returns the created `Message`. To DM people instead of naming a channel, send
 `"user_ids": ["<user id>", …]` (workspace members): the message lands in the one private
