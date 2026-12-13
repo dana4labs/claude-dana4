@@ -26,7 +26,7 @@ segment, so it stays in the body alongside the `task_id` (or, in a chat, the `wo
 // Task
 {
   "id": "task:123", "number": 42 | null,  // board ticket #42; block new tasks on it with POST /tasks
-  "project_id": "...", "run_id": "..." /* null outside a workflow run */, "step_id": "...", "step_type": { /* ... */ },
+  "project_id": "...", "run_id": "..." /* null outside a workflow run */, "step_id": "...", "step_type": "agent", "assignee_id": "user:...", "capability": "...",
   "status": "pending|assigned|blocked|retry|running|completed|failed",
   "params": { /* ... */ } | null, "result": { /* ... */ } | null,
   "missing_params": [ { "name": "...", "intent": "...", "schema": { } } ] | null,  // what keeps it blocked

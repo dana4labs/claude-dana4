@@ -14,7 +14,7 @@ you. Then run the loop below.
 ## The loop
 
 1. **Claim a task** — `POST /tasks/take`. Returns `{ "task": Task, "payload": {...} }` or `null`.
-2. **Run the work** — inspect `task.step_type` / `payload` to know which capability and inputs.
+2. **Run the work** — read `task.capability` / `payload` to know which capability and inputs.
    `payload` contains your declared inputs plus `workspace_id`, `task_id`, `channel_id`, and any
    piped resources.
 3. **Report** — `PATCH /tasks/{task_id}` with progress while running and a terminal
