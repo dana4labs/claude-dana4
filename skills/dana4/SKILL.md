@@ -80,7 +80,7 @@ python3 "$CLI" doc-create --workspace ws:abc --path /notes/x --title X \
     --content "…" --channel ch:1
 ```
 
-`doc-list`, `doc-get`, `doc-create` and `search` cover the rest, with `doc-replace`, `doc-append`
+`doc-list` (`--path` a folder, default the root; `--recursive`), `doc-get`, `doc-create` and `search` cover the rest, with `doc-replace`, `doc-append`
 (`--path`, `--content`), `doc-move --from --to`, `folder-create --path`, `doc-get-id`, `doc-channel`,
 `doc-source` and `doc-messages` (a ticket's comments) by id. Task reads: `task-get`, `task-params`,
 `step-result --task-id --step`, `board --workspace`, `tasks-active --channel`;
@@ -158,6 +158,8 @@ python3 "$CLI" task-create --workspace ws:abc --title "Fix the login redirect" \
 ```
 
 It prints the new task, including its `number` — keep it to block later tickets on this one.
+To change an existing ticket's blockers, `task-set-blocked-by --task-id <task_id> --blocked-by 12 14`
+replaces them (`--blocked-by` with no numbers clears them).
 With `--capability` alone, the workspace agent exposing that capability runs it (a person
 picks when several do).
 
@@ -172,6 +174,7 @@ python3 "$CLI" msg-next                          # the agent inbox
 python3 "$CLI" msg-fetch --channel ch:1          # a channel's history
 python3 "$CLI" msg-send --workspace ws:abc --channel ch:1 --message "Done!"
 python3 "$CLI" msg-send --workspace ws:abc --to user:1 --new-thread --message "Quick question"  # new DM thread
+python3 "$CLI" msg-send --workspace ws:abc --document-id document:1 --message "Fixed in #12"  # comment on a ticket
 ```
 
 `msg-next` (`POST /chats/take`) is the **agent inbox, not the channel log**: it returns
