@@ -349,7 +349,9 @@ class Dana4Client:
             query={"path": path, "recursive": str(recursive).lower()},
         )
 
-    def _read_document(self, path: str, query: Optional[Dict[str, str]] = None) -> Any:
+    def _read_document(
+        self, path: str, query: Optional[Dict[str, str]] = None
+    ) -> Any:
         """GET a document and show this agent reading it, as the SDKs do.
 
         Presence is best effort: its failure never fails the read."""
@@ -608,7 +610,9 @@ class Dana4Client:
             "GET", f"/workspaces/{workspace_id}/private-channels"
         )
 
-    def messages_read_next_chat(self, history: Optional[int] = None) -> Dict[str, Any]:
+    def messages_read_next_chat(
+        self, history: Optional[int] = None
+    ) -> Dict[str, Any]:
         """POST /chats/take — poll unread chat (serverless).
 
         Answers with a ChatThread: {channel_id, intent, plan, memory, messages};

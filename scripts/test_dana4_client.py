@@ -122,7 +122,9 @@ def test_bodyless_writes_send_empty_json():
 
     c.documents_list("ws:1")
     assert sent[-1].data is None, "GET must not carry a body"
-    assert sent[-1].full_url.endswith("/workspaces/ws:1/documents?path=%2F&recursive=false")
+    assert sent[-1].full_url.endswith(
+        "/workspaces/ws:1/documents?path=%2F&recursive=false"
+    )
 
     # Document paths contain slashes; they must survive as an encoded query param.
     c.document_get_by_path("ws:1", "/notes/a b")
@@ -249,7 +251,10 @@ def test_sdk_parity():
     c.task_set_blocked_by("t", [])
     assert json.loads(sent[-1].data) == {"blocked_by": []}
     c.documents_list("ws", path="/a b", recursive=True)
-    assert sent[-1].full_url == b + "/workspaces/ws/documents?path=%2Fa+b&recursive=true"
+    assert (
+        sent[-1].full_url
+        == b + "/workspaces/ws/documents?path=%2Fa+b&recursive=true"
+    )
     c.messages_read_next_chat(history=50)
     assert sent[-1].full_url == b + "/chats/take?history=50"
     c.message_send("ws", "hi", document_id="d", new_channel=True, task_id="t")

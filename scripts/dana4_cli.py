@@ -158,7 +158,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("doc-list", help="GET /workspaces/{ws}/documents")
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
-    sp.add_argument("--path", default="/", help="folder to list (default: root)")
+    sp.add_argument(
+        "--path", default="/", help="folder to list (default: root)"
+    )
     sp.add_argument(
         "--recursive", action="store_true", help="every descendant (ls -R)"
     )
