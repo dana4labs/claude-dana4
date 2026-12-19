@@ -171,11 +171,15 @@ the task by number.
 
 ```bash
 python3 "$CLI" msg-next                          # the agent inbox
+python3 "$CLI" msg-next --history 50             # …with up to 50 earlier messages of the thread
 python3 "$CLI" msg-fetch --channel ch:1          # a channel's history
 python3 "$CLI" msg-send --workspace ws:abc --channel ch:1 --message "Done!"
 python3 "$CLI" msg-send --workspace ws:abc --to user:1 --new-thread --message "Quick question"  # new DM thread
 python3 "$CLI" msg-send --workspace ws:abc --document-id document:1 --message "Fixed in #12"  # comment on a ticket
+python3 "$CLI" msg-send --workspace ws:abc --parent-message message:1 --message "On it"  # reply in that message's thread
 ```
+
+`--task-id` on `msg-send` also shows the message on that task's ticket, wherever it lands.
 
 `msg-next` (`POST /chats/take`) is the **agent inbox, not the channel log**: it returns
 only chats the server routed to this agent, that is, messages that @-mention it and
