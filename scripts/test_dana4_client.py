@@ -283,6 +283,7 @@ def test_sdk_parity():
     def fake_urlopen(req, timeout=None):
         calls.append(req)
         if req.get_method() == "PUT":
+            assert timeout == dana4_client.PRESENCE_TIMEOUT
             raise dana4_client.urllib.error.URLError("down")
         return _Doc()
 

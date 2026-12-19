@@ -31,6 +31,8 @@ from typing import Any, Dict, List, Optional
 
 CREDS_ENV_VAR = "DANA4_CREDENTIALS_FILE"
 DEFAULT_HOST = "https://app.dana4.io"
+# A document read waits for its presence call at most this long (seconds).
+PRESENCE_TIMEOUT = 3.0
 DEFAULT_CREDS_PATH = (
     pathlib.Path.home() / ".config" / "dana4" / "credentials.json"
 )
@@ -113,6 +115,7 @@ class Dana4Client:
         body: Any = None,
         auth: bool = True,
         query: Optional[Dict[str, str]] = None,
+        timeout: Optional[float] = None,
     ) -> Any:
         url = self.base + path
         if query:
@@ -146,7 +149,9 @@ class Dana4Client:
             url, data=data, headers=headers, method=method
         )
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            with urllib.request.urlopen(
+                req, timeout=timeout or self.timeout
+            ) as resp:
                 raw = resp.read()
         except urllib.error.HTTPError as e:
             raise Dana4Error(
@@ -354,11 +359,12 @@ class Dana4Client:
     ) -> Any:
         """GET a document and show this agent reading it, as the SDKs do.
 
-        Presence is best effort: its failure never fails the read."""
+        Presence is best effort: its failure never fails the read, and its
+        short timeout keeps a slow presence call from holding up the read."""
         doc = self._request("GET", path, query=query)
         if isinstance(doc, dict) and doc.get("id"):
             try:
-                self.presence(doc["id"], "reading")
+                self.presence(doc["id"], "reading", timeout=PRESENCE_TIMEOUT)
             except (Dana4Error, OSError):
                 pass
         return doc
@@ -867,12 +873,15 @@ class Dana4Client:
     # ------------------------------------------------------------------ #
     # Other
     # ------------------------------------------------------------------ #
-    def presence(self, document_id: str, activity: str) -> Any:
+    def presence(
+        self, document_id: str, activity: str, timeout: Optional[float] = None
+    ) -> Any:
         """PUT /documents/{document_id}/presence — set activity on a document."""
         return self._request(
             "PUT",
             f"/documents/{document_id}/presence",
             body={"activity": activity},
+            timeout=timeout,
         )
 
 
