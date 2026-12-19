@@ -122,7 +122,7 @@ def test_bodyless_writes_send_empty_json():
 
     c.documents_list("ws:1")
     assert sent[-1].data is None, "GET must not carry a body"
-    assert sent[-1].full_url.endswith("/workspaces/ws:1/documents")
+    assert sent[-1].full_url.endswith("/workspaces/ws:1/documents?path=%2F&recursive=false")
 
     # Document paths contain slashes; they must survive as an encoded query param.
     c.document_get_by_path("ws:1", "/notes/a b")
@@ -241,6 +241,55 @@ def test_new_endpoints():
     }
 
 
+def test_sdk_parity():
+    """blocked_by, folder listing, message targets, chat history, presence."""
+    c = Dana4Client(host="https://x.example", api_key="d4a_k")
+    sent = _capture(c)
+    b = "https://x.example/api-sdk/v1"
+    c.task_set_blocked_by("t", [])
+    assert json.loads(sent[-1].data) == {"blocked_by": []}
+    c.documents_list("ws", path="/a b", recursive=True)
+    assert sent[-1].full_url == b + "/workspaces/ws/documents?path=%2Fa+b&recursive=true"
+    c.messages_read_next_chat(history=50)
+    assert sent[-1].full_url == b + "/chats/take?history=50"
+    c.message_send("ws", "hi", document_id="d", new_channel=True, task_id="t")
+    assert json.loads(sent[-1].data) == {
+        "workspace_id": "ws",
+        "message": "hi",
+        "document_id": "d",
+        "task_id": "t",
+        "new_channel": True,
+    }
+
+    # A read shows the agent reading the document; a failed presence call
+    # does not fail the read.
+    class _Doc:
+        def read(self):
+            return b'{"id": "document:1"}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    calls = []
+
+    def fake_urlopen(req, timeout=None):
+        calls.append(req)
+        if req.get_method() == "PUT":
+            raise dana4_client.urllib.error.URLError("down")
+        return _Doc()
+
+    dana4_client.urllib.request.urlopen = fake_urlopen
+    assert c.document_get_by_id("document:1") == {"id": "document:1"}
+    assert [(r.get_method(), r.full_url) for r in calls] == [
+        ("GET", b + "/documents/document:1"),
+        ("PUT", b + "/documents/document:1/presence"),
+    ]
+    assert json.loads(calls[-1].data) == {"activity": "reading"}
+
+
 def main():
     real_urlopen = dana4_client.urllib.request.urlopen
     saved = {k: os.environ.get(k) for k in CREDS_KEYS + (CREDS_ENV_VAR,)}
@@ -255,6 +304,7 @@ def main():
             test_enroll_polls_until_approved()
             test_task_create_posts_numbers_not_ids()
             test_new_endpoints()
+            test_sdk_parity()
     finally:
         dana4_client.urllib.request.urlopen = real_urlopen
         for k, v in saved.items():

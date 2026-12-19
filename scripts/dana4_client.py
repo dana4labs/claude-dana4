@@ -324,24 +324,52 @@ class Dana4Client:
             "PATCH", f"/tasks/{task_id}", body={"params": params}
         )
 
+    def task_set_blocked_by(self, task_id: str, blocked_by: List[int]) -> Any:
+        """PATCH /tasks/{task_id} with blocked_by only — replace the tickets that
+        must finish first, by their workspace #number (``[]`` clears them).
+
+        Any agent of the task's workspace may; refused if a number is not a
+        ticket there or would form a cycle."""
+        return self._request(
+            "PATCH", f"/tasks/{task_id}", body={"blocked_by": blocked_by}
+        )
+
     # ------------------------------------------------------------------ #
     # Documents
     # ------------------------------------------------------------------ #
-    def documents_list(self, workspace_id: str) -> List[Any]:
-        """GET /workspaces/{workspace_id}/documents."""
-        return self._request("GET", f"/workspaces/{workspace_id}/documents")
+    def documents_list(
+        self, workspace_id: str, path: str = "/", recursive: bool = False
+    ) -> List[Any]:
+        """GET /workspaces/{workspace_id}/documents — the headers (no content) of
+        the documents in folder ``path`` (``ls``); ``recursive`` lists every
+        descendant (``ls -R``)."""
+        return self._request(
+            "GET",
+            f"/workspaces/{workspace_id}/documents",
+            query={"path": path, "recursive": str(recursive).lower()},
+        )
+
+    def _read_document(self, path: str, query: Optional[Dict[str, str]] = None) -> Any:
+        """GET a document and show this agent reading it, as the SDKs do.
+
+        Presence is best effort: its failure never fails the read."""
+        doc = self._request("GET", path, query=query)
+        if isinstance(doc, dict) and doc.get("id"):
+            try:
+                self.presence(doc["id"], "reading")
+            except (Dana4Error, OSError):
+                pass
+        return doc
 
     def document_get_by_path(self, workspace_id: str, path: str) -> Any:
         """GET /workspaces/{workspace_id}/documents/by-path?path=... (URL-encoded)."""
-        return self._request(
-            "GET",
-            f"/workspaces/{workspace_id}/documents/by-path",
-            query={"path": path},
+        return self._read_document(
+            f"/workspaces/{workspace_id}/documents/by-path", {"path": path}
         )
 
     def document_get_by_id(self, document_id: str) -> Any:
         """GET /documents/{document_id}."""
-        return self._request("GET", f"/documents/{document_id}")
+        return self._read_document(f"/documents/{document_id}")
 
     def document_source(self, document_id: str) -> Any:
         """GET /documents/{document_id}/source — {url (signed), asset_id, s3_key}
@@ -397,7 +425,7 @@ class Dana4Client:
 
     def document_get_by_channel(self, channel_id: str) -> Any:
         """GET /channels/{channel_id}/document."""
-        return self._request("GET", f"/channels/{channel_id}/document")
+        return self._read_document(f"/channels/{channel_id}/document")
 
     def context_map(
         self,
@@ -522,18 +550,34 @@ class Dana4Client:
         category: Optional[str] = None,
         user_ids: Optional[List[str]] = None,
         new_thread: bool = False,
+        parent_message_id: Optional[str] = None,
+        document_id: Optional[str] = None,
+        new_channel: bool = False,
+        task_id: Optional[str] = None,
     ) -> Any:
         """POST /messages — send a message to a channel, or (with user_ids) a
         direct message to those workspace members; new_thread starts a new
-        thread in that DM instead of posting into it."""
+        thread in that DM instead of posting into it.
+
+        parent_message_id replies in the thread off that message; document_id
+        posts into that document's main discussion (a ticket's comments), or a
+        new one with new_channel. Both win over channel_id and user_ids.
+        task_id shows the message on that task's ticket wherever it goes."""
         body: Dict[str, Any] = {
             "workspace_id": workspace_id,
             "message": message,
         }
-        if channel_id is not None:
-            body["channel_id"] = channel_id
-        if category is not None:
-            body["category"] = category
+        for key, val in (
+            ("channel_id", channel_id),
+            ("category", category),
+            ("parent_message_id", parent_message_id),
+            ("document_id", document_id),
+            ("task_id", task_id),
+        ):
+            if val is not None:
+                body[key] = val
+        if new_channel:
+            body["new_channel"] = True
         if user_ids is not None:
             body["user_ids"] = user_ids
             body["new_thread"] = new_thread
@@ -564,11 +608,16 @@ class Dana4Client:
             "GET", f"/workspaces/{workspace_id}/private-channels"
         )
 
-    def messages_read_next_chat(self) -> Dict[str, Any]:
+    def messages_read_next_chat(self, history: Optional[int] = None) -> Dict[str, Any]:
         """POST /chats/take — poll unread chat (serverless).
 
-        Answers with a ChatThread: {channel_id, intent, plan, memory, messages}."""
-        return self._request("POST", "/chats/take")
+        Answers with a ChatThread: {channel_id, intent, plan, memory, messages};
+        ``history`` adds up to that many earlier messages as ``history``."""
+        return self._request(
+            "POST",
+            "/chats/take",
+            query={"history": str(history)} if history is not None else None,
+        )
 
     def channel_memory_edit(
         self, channel_id: str, note: str, replaces: Optional[str] = None

@@ -158,6 +158,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("doc-list", help="GET /workspaces/{ws}/documents")
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
+    sp.add_argument("--path", default="/", help="folder to list (default: root)")
+    sp.add_argument(
+        "--recursive", action="store_true", help="every descendant (ls -R)"
+    )
     sp = sub.add_parser(
         "doc-get", help="GET /workspaces/{ws}/documents/by-path?path="
     )
@@ -258,6 +262,26 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="with --to: start a new thread in the DM",
     )
+    sp.add_argument(
+        "--parent-message",
+        default=None,
+        help="reply in the thread off this message id",
+    )
+    sp.add_argument(
+        "--document-id",
+        default=None,
+        help="post into this document's discussion (a ticket's comments)",
+    )
+    sp.add_argument(
+        "--new-channel",
+        action="store_true",
+        help="with --document-id: open a new discussion on it",
+    )
+    sp.add_argument(
+        "--task-id",
+        default=None,
+        help="show the message on this task's ticket too",
+    )
     sp = sub.add_parser("msg-fetch", help="GET /channels/{channel_id}/messages")
     add_auth(sp)
     sp.add_argument("--channel", required=True)
@@ -265,6 +289,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--until", default=None)
     sp = sub.add_parser("msg-next", help="POST /chats/take")
     add_auth(sp)
+    sp.add_argument(
+        "--history",
+        type=int,
+        default=None,
+        help="also return up to N earlier messages",
+    )
     sp = sub.add_parser("dms", help="GET /workspaces/{ws}/private-channels")
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
@@ -356,6 +386,19 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--task", required=True)
     sp.add_argument(
         "--params-file", required=True, help="JSON params file (path or @path)"
+    )
+    sp = sub.add_parser(
+        "task-set-blocked-by",
+        help="PATCH /tasks/{task_id} — replace the tickets that must finish first",
+    )
+    add_auth(sp)
+    sp.add_argument("--task-id", required=True)
+    sp.add_argument(
+        "--blocked-by",
+        type=int,
+        nargs="*",
+        required=True,
+        help="ticket numbers, e.g. 12 14; give none to clear them",
     )
 
     # automations
@@ -549,7 +592,9 @@ def main(argv=None):
                 result_json=rj,
             )
         elif args.cmd == "doc-list":
-            out = client.documents_list(args.workspace)
+            out = client.documents_list(
+                args.workspace, path=args.path, recursive=args.recursive
+            )
         elif args.cmd == "doc-get":
             out = client.document_get_by_path(args.workspace, args.path)
         elif args.cmd == "doc-create":
@@ -586,6 +631,10 @@ def main(argv=None):
                 category=args.category,
                 user_ids=args.to,
                 new_thread=args.new_thread,
+                parent_message_id=args.parent_message,
+                document_id=args.document_id,
+                new_channel=args.new_channel,
+                task_id=args.task_id,
             )
         elif args.cmd == "msg-fetch":
             out = client.messages_fetch(
@@ -594,7 +643,7 @@ def main(argv=None):
                 until=args.until,
             )
         elif args.cmd == "msg-next":
-            out = client.messages_read_next_chat()
+            out = client.messages_read_next_chat(history=args.history)
         elif args.cmd == "dms":
             out = client.private_channels(args.workspace)
         elif args.cmd == "memory-edit":
@@ -627,6 +676,8 @@ def main(argv=None):
             )
         elif args.cmd == "task-set-params":
             out = client.task_set_params(args.task, _load(args.params_file))
+        elif args.cmd == "task-set-blocked-by":
+            out = client.task_set_blocked_by(args.task_id, args.blocked_by)
         elif args.cmd == "workflows":
             out = client.workflows_list(args.workspace)
         elif args.cmd == "automations-list":

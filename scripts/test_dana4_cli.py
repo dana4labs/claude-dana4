@@ -48,6 +48,17 @@ class CliArgumentsTest(unittest.TestCase):
             *extra,
         )
 
+    def test_task_set_blocked_by_sends_numbers_and_clears(self):
+        for flags, body in ((["12", "14"], [12, 14]), ([], [])):
+            with self.subTest(flags=flags):
+                code, sent = self._run(
+                    "task-set-blocked-by", "--task-id", "t", "--blocked-by", *flags
+                )
+                self.assertEqual(code, 0)
+                self.assertEqual(sent[-1].get_method(), "PATCH")
+                self.assertTrue(sent[-1].full_url.endswith("/tasks/t"))
+                self.assertEqual(json.loads(sent[-1].data), {"blocked_by": body})
+
     def test_agent_set_optional_metadata_is_always_string(self):
         with tempfile.TemporaryDirectory() as tmp:
             schema_file = pathlib.Path(tmp) / "schema.json"
