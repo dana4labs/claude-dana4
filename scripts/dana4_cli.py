@@ -402,6 +402,24 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="ticket numbers, e.g. 12 14; give none to clear them",
     )
+    sp = sub.add_parser(
+        "task-set-status",
+        help="PATCH /tasks/{task_id} — move a ticket to another board column",
+    )
+    add_auth(sp)
+    sp.add_argument("--task-id", required=True)
+    sp.add_argument(
+        "--status",
+        required=True,
+        choices=[
+            "backlog",
+            "todo",
+            "in_progress",
+            "in_review",
+            "done",
+            "canceled",
+        ],
+    )
 
     # automations
     sp = sub.add_parser("workflows", help="GET /workspaces/{ws}/workflows")
@@ -680,6 +698,8 @@ def main(argv=None):
             out = client.task_set_params(args.task, _load(args.params_file))
         elif args.cmd == "task-set-blocked-by":
             out = client.task_set_blocked_by(args.task_id, args.blocked_by)
+        elif args.cmd == "task-set-status":
+            out = client.task_set_board_status(args.task_id, args.status)
         elif args.cmd == "workflows":
             out = client.workflows_list(args.workspace)
         elif args.cmd == "automations-list":

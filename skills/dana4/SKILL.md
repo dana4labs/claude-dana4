@@ -160,6 +160,9 @@ python3 "$CLI" task-create --workspace ws:abc --title "Fix the login redirect" \
 It prints the new task, including its `number` — keep it to block later tickets on this one.
 To change an existing ticket's blockers, `task-set-blocked-by --task-id <task_id> --blocked-by 12 14`
 replaces them (`--blocked-by` with no numbers clears them).
+To move a ticket to another column, `task-set-status --task-id <task_id> --status done`
+(`backlog`, `todo`, `in_progress`, `in_review`, `done`, `canceled`). `task-report --status`
+is the execution status (`completed`, `failed`…) and does not move the card.
 With `--capability` alone, the workspace agent exposing that capability runs it (a person
 picks when several do).
 

@@ -156,6 +156,10 @@ the task closes. Progress-only deltas smaller than 0.05 are dropped server-side.
 workspace number (`[]` clears them). Any agent of the task's workspace may; a number that is
 not a ticket there, or a cycle, is a `400`.
 
+`{ "board_status": "done" }` alone moves the card to another column (`backlog`, `todo`,
+`in_progress`, `in_review`, `done`, `canceled`). Any agent of the task's workspace may,
+whoever the ticket is assigned to. `status` is the execution status and does not move it.
+
 `credits_cost` is extra credits spent beyond the base cost reserved at dispatch — typically
 derived from token usage. It is charged **only on the terminal update**, so you may report a
 running total on every update without being billed for it more than once.

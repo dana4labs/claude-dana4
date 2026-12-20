@@ -48,6 +48,16 @@ class CliArgumentsTest(unittest.TestCase):
             *extra,
         )
 
+    def test_task_set_status_sends_board_status(self):
+        code, sent = self._run(
+            "task-set-status", "--task-id", "t", "--status", "in_review"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(sent[-1].get_method(), "PATCH")
+        self.assertEqual(
+            json.loads(sent[-1].data), {"board_status": "in_review"}
+        )
+
     def test_task_set_blocked_by_sends_numbers_and_clears(self):
         for flags, body in ((["12", "14"], [12, 14]), ([], [])):
             with self.subTest(flags=flags):

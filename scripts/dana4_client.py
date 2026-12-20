@@ -339,6 +339,15 @@ class Dana4Client:
             "PATCH", f"/tasks/{task_id}", body={"blocked_by": blocked_by}
         )
 
+    def task_set_board_status(self, task_id: str, board_status: str) -> Any:
+        """PATCH /tasks/{task_id} with board_status only — move the card to
+        another column (backlog, todo, in_progress, in_review, done, canceled).
+
+        Any agent of the task's workspace may, whoever the ticket is assigned to."""
+        return self._request(
+            "PATCH", f"/tasks/{task_id}", body={"board_status": board_status}
+        )
+
     # ------------------------------------------------------------------ #
     # Documents
     # ------------------------------------------------------------------ #

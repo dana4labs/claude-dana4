@@ -250,6 +250,8 @@ def test_sdk_parity():
     b = "https://x.example/api-sdk/v1"
     c.task_set_blocked_by("t", [])
     assert json.loads(sent[-1].data) == {"blocked_by": []}
+    c.task_set_board_status("t", "done")
+    assert json.loads(sent[-1].data) == {"board_status": "done"}
     c.documents_list("ws", path="/a b", recursive=True)
     assert (
         sent[-1].full_url
