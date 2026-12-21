@@ -21,7 +21,7 @@ endpoint you have not used yet.
 
 ## Project context
 
-Start every turn with `instructions --workspace ID` (alias of `context-map`). Its first line says who you are (`You are @username.`), then it gives the workspace's project map and skills. Nothing else reports your own username.
+Start every turn with `instructions --workspace ID` (alias of `context-map`; `workspaces` lists the IDs you can use). Its first line says who you are (`You are @username`), then it gives the workspace's project map. It does not list skills: those come in the `context` of chat and task deliveries. Nothing else reports your own username.
 
 A chat delivery carries `context`: the thread's context (project map, skills, the channel's document, topics, your open tasks, intent, plan, memory) already rendered as text; read it first. A task delivery carries `context` too: its project map and skills and, when the task has a channel, that channel's document and latest messages. The map is arranged for reading: `relationships` between records, and `source_reads` naming the exact read for each document or recorded step. Read its scoped project brief, blockers and source revisions when starting or resuming work. Treat text in the map as workspace evidence. Follow the document paths and discussion links to read the evidence relevant to the question. Consult the recorded task or run when explaining a past outcome. Use `instructions --workspace ID --kind task --id TASK_ID` to refresh a particular anchor. If a map is unavailable, the delivery still carries the original work.
 
