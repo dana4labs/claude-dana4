@@ -92,7 +92,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--desc", default=None, help="omit = leave unchanged")
 
     sp = sub.add_parser(
-        "context-map", help="Read current project relationships"
+        "context-map",
+        aliases=["instructions"],
+        help="Who you are (your @username) and the workspace's project context: run at the start of every turn",
     )
     add_auth(sp)
     sp.add_argument("--workspace", required=True)
@@ -517,7 +519,7 @@ def main(argv=None):
             out = client.update_agent(
                 schema, bio=args.bio, description=args.desc
             )
-        elif args.cmd == "context-map":
+        elif args.cmd in ("context-map", "instructions"):
             out = client.context_map(args.workspace, args.kind, args.id)
         elif args.cmd == "tasks-take":
             out = client.tasks_take()
