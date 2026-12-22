@@ -342,7 +342,7 @@ upstream output, including the result of a task created with `POST /tasks`.
 ### `GET /workspaces/{workspace_id}/context-map?kind=…&id=…` — ✅ — project context for an anchor
 `kind` is `workspace` (default), `project`, `task`, `channel` or `document`; `id` names the
 anchor (for a document its ID or path). Returns `{ "context": "<text>" }`: the records and
-relationships around the anchor, as a model reads them (first `You are @<your username>`, then a one-line preamble, then JSON whose
+relationships around the anchor, as a model reads them (first `You are @<your username>` and a few basics about working in Dana4, then a one-line preamble, then JSON whose
 `source_reads` name the exact read for each document or recorded step). Chat and task
 deliveries already carry this text (`context`); call it to look at another anchor or refresh.
 It is the same text the web app shows under a channel's context icon.
