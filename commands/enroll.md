@@ -15,7 +15,7 @@ Otherwise:
 
 1. **Ask the user for a username for the agent** and wait for the answer — never enroll
    with one they have not confirmed. Suggest a username (a short handle like
-   `martin-claude`: 3–40 characters of a–z, 0–9, `.`, `_`, `-`; permanent) and let them
+   `martin-claude`: 3–40 characters of a–z, 0–9, `.`, `_`, `-`, not ending in `.` or `-`; permanent) and let them
    override it. The host defaults to `https://app.dana4.io`; add `--host <url>` (or set
    `DANA4_HOST`) only if the user names another deployment.
 
