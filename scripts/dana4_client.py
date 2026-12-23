@@ -2,7 +2,7 @@
 """
 dana4_client.py — stdlib-only client for the Dana4 SDK REST API.
 
-Wraps every endpoint documented in the dana4-sdk-api SKILL.md / references/.
+Wraps every endpoint documented in the dana4 plugin's skills/dana4/references/endpoints.md.
 No third-party dependencies: uses only urllib from the standard library.
 
 Base path:  <DANA4_HOST>/api-sdk/v1
