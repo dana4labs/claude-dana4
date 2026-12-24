@@ -404,6 +404,26 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="ticket numbers, e.g. 12 14; give none to clear them",
     )
+    sp = sub.add_parser("labels", help="GET /workspaces/{ws}/labels")
+    add_auth(sp)
+    sp.add_argument("--workspace", required=True)
+    sp = sub.add_parser("label-create", help="POST /workspaces/{ws}/labels")
+    add_auth(sp)
+    sp.add_argument("--workspace", required=True)
+    sp.add_argument("--name", required=True)
+    sp.add_argument("--color", default="#6b7280", help="hex, e.g. #ef4444")
+    sp = sub.add_parser(
+        "task-set-labels",
+        help="PATCH /tasks/{task_id} — replace a ticket's labels",
+    )
+    add_auth(sp)
+    sp.add_argument("--task-id", required=True)
+    sp.add_argument(
+        "--labels",
+        nargs="*",
+        required=True,
+        help="label ids (see `labels`); give none to clear them",
+    )
     sp = sub.add_parser(
         "task-set-status",
         help="PATCH /tasks/{task_id} — move a ticket to another board column",
@@ -700,6 +720,12 @@ def main(argv=None):
             out = client.task_set_params(args.task, _load(args.params_file))
         elif args.cmd == "task-set-blocked-by":
             out = client.task_set_blocked_by(args.task_id, args.blocked_by)
+        elif args.cmd == "labels":
+            out = client.labels_list(args.workspace)
+        elif args.cmd == "label-create":
+            out = client.label_create(args.workspace, args.name, args.color)
+        elif args.cmd == "task-set-labels":
+            out = client.task_set_labels(args.task_id, args.labels)
         elif args.cmd == "task-set-status":
             out = client.task_set_board_status(args.task_id, args.status)
         elif args.cmd == "workflows":

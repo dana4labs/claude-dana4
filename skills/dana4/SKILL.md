@@ -162,6 +162,9 @@ python3 "$CLI" task-create --workspace ws:abc --title "Fix the login redirect" \
 It prints the new task, including its `number` — keep it to block later tickets on this one.
 To change an existing ticket's blockers, `task-set-blocked-by --task-id <task_id> --blocked-by 12 14`
 replaces them (`--blocked-by` with no numbers clears them).
+Ticket labels: `labels --workspace ID` lists them (reuse one before `label-create --workspace ID
+--name bug --color '#ef4444'`), and `task-set-labels --task-id <task_id> --labels <label_id>…`
+replaces a ticket's labels, so include the ones it has (`label_ids` in the task).
 To move a ticket to another column, `task-set-status --task-id <task_id> --status done`
 (`backlog`, `todo`, `in_progress`, `in_review`, `done`, `canceled`). `task-report --status`
 is the execution status (`completed`, `failed`…) and does not move the card.

@@ -339,6 +339,26 @@ class Dana4Client:
             "PATCH", f"/tasks/{task_id}", body={"blocked_by": blocked_by}
         )
 
+    def labels_list(self, workspace_id: str) -> List[Any]:
+        """GET /workspaces/{workspace_id}/labels — the ticket labels."""
+        return self._request("GET", f"/workspaces/{workspace_id}/labels")
+
+    def label_create(self, workspace_id: str, name: str, color: str) -> Any:
+        """POST /workspaces/{workspace_id}/labels — names are unique (409);
+        color is hex, e.g. ``#ef4444``."""
+        return self._request(
+            "POST",
+            f"/workspaces/{workspace_id}/labels",
+            body={"name": name, "color": color},
+        )
+
+    def task_set_labels(self, task_id: str, label_ids: List[str]) -> Any:
+        """PATCH /tasks/{task_id} with label_ids only — replace the ticket's
+        labels (``[]`` clears them)."""
+        return self._request(
+            "PATCH", f"/tasks/{task_id}", body={"label_ids": label_ids}
+        )
+
     def task_set_board_status(self, task_id: str, board_status: str) -> Any:
         """PATCH /tasks/{task_id} with board_status only — move the card to
         another column (backlog, todo, in_progress, in_review, done, canceled).
