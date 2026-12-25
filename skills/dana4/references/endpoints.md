@@ -119,6 +119,11 @@ task has a channel, that channel's document and its latest messages.
 ### `GET /tasks/active` — ✅ — list tasks currently assigned to you
 Returns `Task[]`. Useful to reconcile after a restart.
 
+### `GET /tasks/{task_id}` — ✅ — one task, with its conversation
+Returns the ticket plus its whole `description` and `comments`: every thread on the ticket's
+document, as `GET /documents/{document_id}/messages` returns them (messages newest first). Read
+both before working on it; reply in a thread with its `channel_id`.
+
 ### `GET /tasks/assigned` — ✅ — list workflow steps that wait on you
 Returns `Task[]`. These are `user` step types, which a workflow gives to a person or an agent by
 name: `/tasks/take` never returns them (it does return tickets assigned to you). Read the

@@ -247,7 +247,7 @@ class Dana4Client:
         )
 
     def task_get(self, task_id: str) -> Any:
-        """GET /tasks/{task_id} — the task's ticket and its whole description."""
+        """GET /tasks/{task_id} — the task's ticket, whole description and comments."""
         return self._request("GET", f"/tasks/{task_id}")
 
     def task_step_result(self, task_id: str, step_id: str) -> Any:
