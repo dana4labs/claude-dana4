@@ -75,6 +75,20 @@ class CliArgumentsTest(unittest.TestCase):
                     json.loads(sent[-1].data), {"blocked_by": body}
                 )
 
+    def test_task_assignee_on_create_set_and_clear(self):
+        task = ["--task-id", "t"]
+        for argv, assignee in (
+            (["task-create", "--title", "x", "--assignee", "ana"], "ana"),
+            (["task-set-assignee", *task, "--assignee", "ana"], "ana"),
+            (["task-set-assignee", *task, "--clear"], None),
+        ):
+            with self.subTest(argv=argv):
+                code, sent = self._run(*argv)
+                self.assertEqual(code, 0)
+                body = json.loads(sent[-1].data)
+                self.assertIn("assignee", body)
+                self.assertEqual(body["assignee"], assignee)
+
     def test_agent_set_optional_metadata_is_always_string(self):
         with tempfile.TemporaryDirectory() as tmp:
             schema_file = pathlib.Path(tmp) / "schema.json"

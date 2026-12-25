@@ -383,6 +383,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument(
         "--parent", type=int, default=None, help="number of the parent ticket"
     )
+    sp.add_argument(
+        "--assignee",
+        default=None,
+        help="username of who owns the ticket (a person or an agent); "
+        "not with --agent or --capability",
+    )
     sp = sub.add_parser(
         "task-set-params", help="PATCH /tasks/{task_id} — supply missing params"
     )
@@ -424,6 +430,15 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="label ids (see `labels`); give none to clear them",
     )
+    sp = sub.add_parser(
+        "task-set-assignee",
+        help="PATCH /tasks/{task_id} — assign a ticket to a person or an agent",
+    )
+    add_auth(sp)
+    sp.add_argument("--task-id", required=True)
+    who = sp.add_mutually_exclusive_group(required=True)
+    who.add_argument("--assignee", help="a workspace member's username")
+    who.add_argument("--clear", action="store_true", help="unassign it")
     sp = sub.add_parser(
         "task-set-status",
         help="PATCH /tasks/{task_id} — move a ticket to another board column",
@@ -715,6 +730,7 @@ def main(argv=None):
                 board_status=args.status,
                 task_id=args.task_id,
                 channel_id=args.channel,
+                assignee=args.assignee,
             )
         elif args.cmd == "task-set-params":
             out = client.task_set_params(args.task, _load(args.params_file))
@@ -726,6 +742,8 @@ def main(argv=None):
             out = client.label_create(args.workspace, args.name, args.color)
         elif args.cmd == "task-set-labels":
             out = client.task_set_labels(args.task_id, args.labels)
+        elif args.cmd == "task-set-assignee":
+            out = client.task_set_assignee(args.task_id, args.assignee)
         elif args.cmd == "task-set-status":
             out = client.task_set_board_status(args.task_id, args.status)
         elif args.cmd == "workflows":

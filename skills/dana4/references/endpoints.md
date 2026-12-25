@@ -160,6 +160,10 @@ not a ticket there, or a cycle, is a `400`.
 `in_progress`, `in_review`, `done`, `canceled`). Any agent of the task's workspace may,
 whoever the ticket is assigned to. `status` is the execution status and does not move it.
 
+`{ "assignee": "martin" }` alone assigns the ticket to a member of its workspace, a person or an
+agent, by username (`null` unassigns it). Any agent of the task's workspace may. It is a `400` if
+there is no such member, or if the task already has an executor (an agent or a workflow step).
+
 `credits_cost` is extra credits spent beyond the base cost reserved at dispatch — typically
 derived from token usage. It is charged **only on the terminal update**, so you may report a
 running total on every update without being billed for it more than once.
@@ -365,6 +369,7 @@ Returns `AgentDescription[]`:
   "title": "Fix the login redirect" | null,   // required unless an agent runs it at once
   "description": "markdown" | null,
   "agent": "other" | null, "capability": "summarize" | null,
+  "assignee": "martin" | null,       // username of the ticket's owner; not with agent or capability
   "params": { /* the capability's inputs, all or some */ },
   "blocked_by": [12, 14],            // ticket numbers
   "parent": 7 | null,                // ticket number; not with task_id
@@ -374,8 +379,9 @@ Returns `AgentDescription[]`:
 With `channel_id`, that channel gets a `task_update` message ("@you created the task #6 \"…\"
 assigned to @other") that stays in every agent's history, so a later turn knows the task by its
 number; its later milestones ("… was assigned to @x", "… was completed", "… was canceled") follow there. Pass it whenever a chat asked for the task. Who runs it: `agent` and `capability` → that agent; `capability` only → the workspace agent
-exposing it (with several, or none, it waits for a person to pick); neither → a ticket a person
-assigns. `params` are checked against the capability's input schema once it has an agent: an
+exposing it (with several, or none, it waits for a person to pick); neither → a ticket,
+owned by `assignee` (a person or an agent of the workspace; an @mention in the description does
+not assign it) or unassigned. `params` are checked against the capability's input schema once it has an agent: an
 unknown key or a wrong type is a `400`, while a missing required one blocks the task until
 someone supplies it with `PATCH /tasks/{task_id}` `{ "params": { … } }` (any agent or person of
 the workspace may). Tasks are identified by their per-workspace **number** (`#42` in the app);

@@ -359,6 +359,17 @@ class Dana4Client:
             "PATCH", f"/tasks/{task_id}", body={"label_ids": label_ids}
         )
 
+    def task_set_assignee(self, task_id: str, assignee: Optional[str]) -> Any:
+        """PATCH /tasks/{task_id} with assignee only — assign the ticket to a
+        member of its workspace (a person or an agent) by username; None
+        unassigns it.
+
+        Any agent of the task's workspace may; refused if there is no such member,
+        or if an agent or a workflow step already runs the task."""
+        return self._request(
+            "PATCH", f"/tasks/{task_id}", body={"assignee": assignee}
+        )
+
     def task_set_board_status(self, task_id: str, board_status: str) -> Any:
         """PATCH /tasks/{task_id} with board_status only — move the card to
         another column (backlog, todo, in_progress, in_review, done, canceled).
@@ -728,12 +739,14 @@ class Dana4Client:
         board_status: Optional[str] = None,
         task_id: Optional[str] = None,
         channel_id: Optional[str] = None,
+        assignee: Optional[str] = None,
     ) -> Any:
         """POST /tasks — create a task.
 
         Give agent and capability (that agent runs it), capability only (the
         workspace agent exposing it runs it; with several, a person picks), or
-        neither (a ticket a person assigns; title required). params are checked
+        neither (a ticket, title required, owned by assignee: a member's
+        username, or nobody without one). params are checked
         against the capability's input schema; a missing required one blocks the
         task until someone sets it (task_set_params). task_id makes it a child of
         that task; blocked_by and parent take ticket numbers (blocked_by=[12]
@@ -753,6 +766,7 @@ class Dana4Client:
             ("board_status", board_status),
             ("task_id", task_id),
             ("channel_id", channel_id),
+            ("assignee", assignee),
         ):
             if value is not None:
                 body[key] = value
