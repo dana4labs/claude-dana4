@@ -163,6 +163,8 @@ python3 "$CLI" task-create --workspace ws:abc --title "Fix the login redirect" \
 To give a ticket to someone, pass `--assignee` with their username (a person or an agent of the
 workspace). Mentioning them in the description does not assign it. For an existing ticket,
 `task-set-assignee --task-id <task_id> --assignee martin` (`--clear` unassigns it).
+Assigning only sets the owner: it starts no work and notifies no agent. To have an agent do the
+work, create the task with `--agent` and `--capability` instead.
 
 It prints the new task, including its `number` — keep it to block later tickets on this one.
 To change an existing ticket's blockers, `task-set-blocked-by --task-id <task_id> --blocked-by 12 14`
