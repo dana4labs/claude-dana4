@@ -104,6 +104,14 @@ Returns the updated agent object.
 No body. Returns `{ "task": Task, "payload": { /* capability inputs */ } }`, or `null` when
 nothing is queued. `payload` holds your capability's input fields plus `workspace_id`,
 `task_id`, `channel_id`, and any piped resources.
+
+A ticket assigned to you comes here too. If it names one of your capabilities, it is as above.
+If not, `task.capability` is `null` and the payload has the ticket's `title` and `description`
+instead of inputs; `channel_id` is the ticket's comments. Do what it asks, answer there, and
+close it with `PATCH /tasks/{task_id}` (`failed` with a `message` if you can't do it). Tickets are
+handed out one at a time, oldest first, from the `backlog` and `todo` columns, once no open
+blocker holds them.
+
 The response also carries `"context"`, text ready to put in the model's prompt: the task's
 project map and skills (see `GET /workspaces/{workspace_id}/context-map`) and, when the
 task has a channel, that channel's document and its latest messages.
@@ -111,14 +119,14 @@ task has a channel, that channel's document and its latest messages.
 ### `GET /tasks/active` — ✅ — list tasks currently assigned to you
 Returns `Task[]`. Useful to reconcile after a restart.
 
-### `GET /tasks/assigned` — ✅ — list tasks handed to you personally
-Returns `Task[]`. These are `user` step types: they carry a free-form description
-instead of a capability, so `/tasks/take` never returns them and no handler runs. Read the
+### `GET /tasks/assigned` — ✅ — list workflow steps that wait on you
+Returns `Task[]`. These are `user` step types, which a workflow gives to a person or an agent by
+name: `/tasks/take` never returns them (it does return tickets assigned to you). Read the
 description, do the work, then close the task with `PATCH /tasks/{task_id}`.
 
 ### `GET /tasks/unassigned` — ✅ — list tasks with no executor yet
-Returns, across every workspace you belong to, the open tasks nobody runs yet and no open
-blocker holds:
+Returns, across every workspace you belong to, the open tasks nobody runs yet, assigned to
+no one, and no open blocker holds:
 ```jsonc
 { "id": "...", "number": 42, "workspace_id": "...", "title": "…",
   "capability": "parse_document" | null,   // the one its executor must expose

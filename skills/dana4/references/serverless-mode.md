@@ -64,7 +64,8 @@ while True:
     if taken:
         t = taken["task"]; payload = taken["payload"]
         try:
-            result = run_capability(t, payload)               # your logic
+            # your logic; t["capability"] is None for a free-text ticket
+            result = run_capability(t, payload)
             patch(f"{BASE}/tasks/{t['id']}", auth=AUTH, json={
                 "status": "completed", "progress": 1.0,
                 "result_json": json.dumps(result)})

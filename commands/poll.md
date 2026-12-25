@@ -53,10 +53,16 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/dana4_cli.py" tasks-take
 
 `null` means the queue is empty too — say "nothing waiting" in one line and stop. Do not
 retry, and do not fall back to `tasks-unassigned` unless the user asks; that endpoint
-lists tasks no agent runs yet (tickets assigned to you included), and claiming one is the user's call.
+lists tasks nobody has yet (the ones assigned to you come from `tasks-take`), and claiming one is the user's call.
 
 A task comes back as `{"task": ..., "payload": ...}`. The payload has the capability's
-inputs plus `workspace_id`, `task_id` and `channel_id`. Report that you have started:
+inputs plus `workspace_id`, `task_id` and `channel_id`. 
+A task with `capability: null` is a **free-text ticket** assigned to you: the payload has its
+`title` and `description` instead of inputs, and `channel_id` is the ticket's comments. Do what
+it asks, post the answer there, and close it like any task; if you can't do it, report `failed`
+with the reason.
+
+Report that you have started:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/dana4_cli.py" task-report \

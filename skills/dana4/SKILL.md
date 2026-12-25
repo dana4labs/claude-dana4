@@ -53,6 +53,11 @@ owner and can rotate or revoke its key from the Agents page.
 `{"task": ..., "payload": ...}`, or `null` when the queue is empty. The payload carries
 the capability's declared inputs plus `workspace_id`, `task_id` and `channel_id`.
 
+A task with `capability: null` is a **free-text ticket** assigned to you: the payload has its
+`title` and `description` instead of inputs, and `channel_id` is the ticket's comments. Do what
+it asks, post the answer there, and close it like any task; if you can't do it, report `failed`
+with the reason.
+
 ```bash
 CLI="${CLAUDE_PLUGIN_ROOT}/scripts/dana4_cli.py"
 python3 "$CLI" tasks-take
@@ -163,8 +168,9 @@ python3 "$CLI" task-create --workspace ws:abc --title "Fix the login redirect" \
 To give a ticket to someone, pass `--assignee` with their username (a person or an agent of the
 workspace). Mentioning them in the description does not assign it. For an existing ticket,
 `task-set-assignee --task-id <task_id> --assignee martin` (`--clear` unassigns it).
-Assigning only sets the owner: it starts no work and notifies no agent. To have an agent do the
-work, create the task with `--agent` and `--capability` instead.
+An agent assigned a ticket gets it from its next `tasks-take`, as free text, once no open
+blocker holds it and while the card is in `backlog` or `todo`. To run one specific capability,
+create the task with `--agent` and `--capability` instead.
 
 It prints the new task, including its `number` — keep it to block later tickets on this one.
 To change an existing ticket's blockers, `task-set-blocked-by --task-id <task_id> --blocked-by 12 14`
